@@ -30,18 +30,19 @@ pub fn convert_path(path: &Path) -> Result<Workbook> {
                     let body = text.strip_prefix('=').ok_or_else(|| EngineError::Other(format!("legacy formula {address} has no leading =")))?;
                     let parsed = gridcraft_formula::parse(body)
                         .map_err(|_| EngineError::Other(format!("legacy formula {address} uses syntax this engine cannot parse")))?;
-                    Cell::formula(Formula { text: body.to_string(), expr: Some(Arc::new(parsed)), array: None })
+                    Cell::formula(Formula { text: body.to_string(), expr: Some(Arc::new(parsed)), array: None, dynamic: false })
                 }
             };
             sheet.cells.set(at, cell);
         }
         next.sheets.push(Arc::new(sheet));
     }
-    next.active_sheet = old
+    let active_idx = old
         .sheets()
         .iter()
         .position(|sheet| sheet.id == old.active_sheet())
         .ok_or_else(|| EngineError::Other("legacy active sheet is missing".into()))?;
+    next.set_active_sheet(active_idx);
 
     // A formula that parses but calculates differently must not silently change the workbook.
     let checked = DocState::new(next, None, "Legacy comparison".into(), crate::Trust::Local);
