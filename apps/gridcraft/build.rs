@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `gridcraft.exe`, so it
+//! Windows only: embed the app icon and version info (VERSIONINFO) into `gridstrike.exe`, so it
 //! shows in Explorer, the taskbar, the Start menu and Alt-Tab.
 //!
 //! On every other target this does nothing but the channel work. A missing resource compiler is a
@@ -54,7 +54,7 @@ fn main() {
         .set("ProductName", if nightly { "GridStrike Nightly" } else { "GridStrike" })
         .set("FileDescription", if nightly { "GridStrike Nightly spreadsheet" } else { "GridStrike spreadsheet" })
         .set("CompanyName", "Pro Web Dev Solutions")
-        .set("LegalCopyright", "Copyright (c) the GridCraft authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) Pro Web Dev Solutions and the GridCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "gridstrike.exe")
         .set("InternalName", "gridstrike");
     if nightly {
@@ -66,6 +66,6 @@ fn main() {
             eprintln!("embedding Windows resources failed: {e}");
             std::process::exit(1);
         }
-        println!("cargo:warning=gridcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=gridstrike.exe built without icon/version resources: {e}");
     }
 }

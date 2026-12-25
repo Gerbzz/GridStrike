@@ -43,8 +43,8 @@ pub const FOLDERS_METHOD: &str = "agent.folders";
 const MAX_SETTINGS_FILE: u64 = 64 * 1024;
 
 /// GridCraft's settings folder for the platform `platform` (`std::env::consts::OS`), with
-/// environment variables from `env`: `%APPDATA%\GridCraft`, `~/Library/Application Support/GridCraft`,
-/// else `$XDG_CONFIG_HOME/gridcraft` (`~/.config/gridcraft`). The desktop app keeps `ui.json`,
+/// environment variables from `env`: `%APPDATA%\GridStrike`, `~/Library/Application Support/GridStrike`,
+/// else `$XDG_CONFIG_HOME/gridstrike` (`~/.config/gridstrike`). The desktop app keeps `ui.json`,
 /// `prefs.json` and its agent files there; `gridcraft-cli mcp` looks for the open window there.
 pub fn settings_dir_for(platform: &str, env: &impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
     match platform {

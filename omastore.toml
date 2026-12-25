@@ -1,11 +1,11 @@
 kind = "app"
 categories = ["Office"]
-icon = "assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png"
+icon = "assets/app-icon/gridstrike-geometric-256.png"
 
 [linux.x86_64]
-asset = "gridcraft-{version}-linux-x86_64.tar.gz"
-exec = "gridcraft-{version}-linux-x86_64/bin/gridcraft"
+asset = "gridstrike-{version}-linux-x86_64.tar.gz"
+exec = "gridstrike-{version}-linux-x86_64/bin/gridstrike"
 
 [linux.aarch64]
-asset = "gridcraft-{version}-linux-aarch64.tar.gz"
-exec = "gridcraft-{version}-linux-aarch64/bin/gridcraft"
+asset = "gridstrike-{version}-linux-aarch64.tar.gz"
+exec = "gridstrike-{version}-linux-aarch64/bin/gridstrike"

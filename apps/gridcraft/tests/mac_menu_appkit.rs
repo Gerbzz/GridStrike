@@ -23,7 +23,7 @@ fn main() {
 
     let bar = nsapp.mainMenu().expect("a main menu");
     let tops: Vec<String> = (0..bar.numberOfItems()).filter_map(|i| bar.itemAtIndex(i)?.submenu()).map(|m| m.title().to_string()).collect();
-    assert_eq!(tops, ["GridCraft", "File", "Edit", "View", "Insert", "Format", "Tools", "Data", "Window", "Help"]);
+    assert_eq!(tops, ["GridStrike", "File", "Edit", "View", "Insert", "Format", "Tools", "Data", "Window", "Help"]);
     let windows_menu = nsapp.windowsMenu().expect("AppKit knows the Window menu");
     assert_eq!(windows_menu.title().to_string(), "Window");
 

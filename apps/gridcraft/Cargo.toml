@@ -2,6 +2,7 @@
 name = "gridcraft"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish = false
 default-run = "gridstrike"
 description = "GridStrike desktop app adapted from GridCraft"
@@ -25,7 +26,7 @@ image = { workspace = true }
 chrono = { workspace = true }
 
 [build-dependencies]
-# Icon + VERSIONINFO for gridcraft.exe; build.rs only uses it when the target is Windows.
+# Icon + VERSIONINFO for gridstrike.exe; build.rs only uses it when the target is Windows.
 winresource = "0.1"
 
 [target.'cfg(target_os = "linux")'.dependencies]

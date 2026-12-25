@@ -147,7 +147,7 @@ fn agents_for(ctx: &egui::Context, settings: bool) -> gridcraft_ui_egui::agents:
         None => Err("this run keeps no settings (GRIDCRAFT_NO_PREFS)".into()),
     });
     let saved = dir.as_deref().map(read_settings).unwrap_or_default();
-    let version = format!("GridCraft {}", env!("GRIDCRAFT_BUILT_VERSION"));
+    let version = format!("GridStrike {}", env!("GRIDCRAFT_BUILT_VERSION"));
     gridcraft_ui_egui::agents::Agents::new(dir, version, switch, saved, save)
 }
 
@@ -372,18 +372,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// app's event loop (Windows, X11/Wayland), and on standard error always. A headless form (`--version`
 /// on a runner) never gets here: the version query is answered before this and before any profile work.
 fn report_launch_profile_error(error: &str) {
-    eprintln!("GridCraft launch profile: {error}");
+    eprintln!("GridStrike launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("GridCraft launch profile: {error}");
+            eprintln!("GridStrike launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("GridCraft Nightly")
+            .set_title("GridStrike Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -610,7 +610,7 @@ fn main() -> eframe::Result<()> {
             log::error!("{report}");
         } else {
             // `eprintln!` panics on a broken stderr pipe, and a panic inside the panic hook aborts.
-            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("gridcraft: {report}\n"));
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("gridstrike: {report}\n"));
         }
     }));
     let args: Vec<String> = arguments.iter().map(|a| a.to_string_lossy().into_owned()).collect();
@@ -624,7 +624,7 @@ fn main() -> eframe::Result<()> {
     // The control channel is a stable-only service: a nightly window owns no port, writes no
     // token and never inherits the stable app's `GRIDCRAFT_CONTROL_PORT`/`GRIDCRAFT_CONTROL_TOKEN`.
     if nightly_control_refused(nightly, &args) {
-        eprintln!("GridCraft Nightly: the control channel is not part of the nightly channel");
+        eprintln!("GridStrike Nightly: the control channel is not part of the nightly channel");
         std::process::exit(2);
     }
     let control_port: Option<u16> = (!nightly).then(|| std::env::var("GRIDCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok())).flatten();
@@ -633,14 +633,14 @@ fn main() -> eframe::Result<()> {
     let (control_port, control_token, sample, files) =
         (parsed.control_port, parsed.control_token.clone(), parsed.sample.clone(), parsed.files.clone());
     if let Some(problem) = &parsed.invalid {
-        eprintln!("gridcraft: {problem}");
+        eprintln!("gridstrike: {problem}");
         std::process::exit(2);
     }
     // `--control`: bound now, so a taken port or a bad token fails before a window opens.
     let control = match control_port.map(|port| bind_control(port, control_token.as_deref(), &parsed)).transpose() {
         Ok(control) => std::cell::Cell::new(control),
         Err(e) => {
-            eprintln!("gridcraft: --control: {e}");
+            eprintln!("gridstrike: --control: {e}");
             std::process::exit(2);
         }
     };
@@ -692,14 +692,14 @@ fn main() -> eframe::Result<()> {
                 && watch.previous_unclean()
             {
                 app.notice = Some(gridcraft_ui_egui::Notice {
-                    text: "The last GridCraft Nightly session did not finish cleanly. Your saved workbooks are as you left them; only unsaved changes are affected.".into(),
+                    text: "The last GridStrike Nightly session did not finish cleanly. Your saved workbooks are as you left them; only unsaved changes are affected.".into(),
                     kind: gridcraft_ui_egui::NoticeKind::Warning,
                     action: None,
                 });
                 nightly_notice_shown = true;
             }
             if unavailable {
-                log::warn!("this window shares a GridCraft Nightly profile another window owns; its exit is not recorded");
+                log::warn!("this window shares a GridStrike Nightly profile another window owns; its exit is not recorded");
             }
             *session_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = watch;
         }

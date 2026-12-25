@@ -2,6 +2,7 @@
 name = "gridcraft-ui-egui"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "GridStrike egui frontend adapted from GridCraft"
 
 [lints]
