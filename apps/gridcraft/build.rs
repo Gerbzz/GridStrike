@@ -30,8 +30,7 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/gridcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/gridcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/gridstrike-geometric.ico");
     println!("cargo:rerun-if-env-changed=GRIDCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=GRIDCRAFT_VERSION");
     let built_version = if nightly {
@@ -52,12 +51,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "GridCraft Nightly" } else { "GridCraft" })
-        .set("FileDescription", if nightly { "GridCraft Nightly spreadsheet" } else { "GridCraft spreadsheet" })
-        .set("CompanyName", "Learning Machines LLC")
+        .set("ProductName", if nightly { "GridStrike Nightly" } else { "GridStrike" })
+        .set("FileDescription", if nightly { "GridStrike Nightly spreadsheet" } else { "GridStrike spreadsheet" })
+        .set("CompanyName", "Pro Web Dev Solutions")
         .set("LegalCopyright", "Copyright (c) the GridCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "gridcraft.exe")
-        .set("InternalName", "gridcraft");
+        .set("OriginalFilename", "gridstrike.exe")
+        .set("InternalName", "gridstrike");
     if nightly {
         // The Launcher compares the PE ProductVersion with the exact feed identity.
         res.set("ProductVersion", &built_version);

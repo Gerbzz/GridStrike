@@ -48,16 +48,16 @@ mod tests {
         // The base is joined with the host's own separator, so these hold on any machine the gate
         // runs on: what each platform publishes is the folder name, not how the host spells a slash.
         let appdata = PathBuf::from(r"C:\Users\u\AppData\Roaming");
-        assert_eq!(config_dir_for("windows", &env(&[("APPDATA", &appdata.to_string_lossy())]), None), Some(appdata.join("GridCraft")));
+        assert_eq!(config_dir_for("windows", &env(&[("APPDATA", &appdata.to_string_lossy())]), None), Some(appdata.join("GridStrike")));
         let home = PathBuf::from("/home/u");
         assert_eq!(
             config_dir_for("macos", &env(&[("HOME", &home.to_string_lossy())]), None),
-            Some(home.join("Library/Application Support/GridCraft"))
+            Some(home.join("Library/Application Support/GridStrike"))
         );
-        assert_eq!(config_dir_for("linux", &env(&[("HOME", &home.to_string_lossy())]), None), Some(home.join(".config").join("gridcraft")));
+        assert_eq!(config_dir_for("linux", &env(&[("HOME", &home.to_string_lossy())]), None), Some(home.join(".config").join("gridstrike")));
         assert_eq!(
             config_dir_for("linux", &env(&[("XDG_CONFIG_HOME", "/xdg"), ("HOME", &home.to_string_lossy())]), None),
-            Some(PathBuf::from("/xdg").join("gridcraft"))
+            Some(PathBuf::from("/xdg").join("gridstrike"))
         );
         assert_eq!(config_dir_for("linux", &env(&[("XDG_CONFIG_HOME", "")]), None), None);
     }
@@ -68,11 +68,11 @@ mod tests {
         let home_str = home.to_string_lossy().into_owned();
         assert_eq!(
             config_dir_for("linux", &env(&[("XDG_CONFIG_HOME", ""), ("HOME", &home_str)]), None),
-            Some(home.join(".config").join("gridcraft"))
+            Some(home.join(".config").join("gridstrike"))
         );
         assert_eq!(
             config_dir_for("linux", &env(&[("XDG_CONFIG_HOME", "/xdg"), ("HOME", &home_str)]), None),
-            Some(PathBuf::from("/xdg").join("gridcraft"))
+            Some(PathBuf::from("/xdg").join("gridstrike"))
         );
     }
 

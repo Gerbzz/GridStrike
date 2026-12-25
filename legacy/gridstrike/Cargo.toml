@@ -1,0 +1,16 @@
+[package]
+name = "gridstrike"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["serde", "v4"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+# Note: the legacy `eframe =0.36.2` `native-ui` binary is retired in favor of the main
+# `gridcraft` desktop app (preserved in git tag `archive/pre-20261225`) so this reader does
+# not duplicate egui/eframe/accesskit versions in Cargo.lock.
+

@@ -27,36 +27,47 @@ impl SheetApp {
         self.effective_dark = ctx.theme() == egui::Theme::Dark;
     }
 
-    /// Look for a newer release once, in the background, as the desktop app starts (a no-op on the
-    /// web). A found release opens the update prompt; nothing is shown when GridCraft is current.
-    /// A nightly channel has no update feed of its own: the Launcher installs and replaces it.
+    /// Upstream ArtCraft auto-update checks are permanently disabled in GridStrike builds.
+    pub const fn disable_updates() -> bool {
+        true
+    }
+
+    /// Startup update check is a no-op because upstream auto-updates are disabled in GridStrike.
     pub fn start_update_check(&mut self) {
+        if Self::disable_updates() {
+            return;
+        }
         #[cfg(not(target_arch = "wasm32"))]
         if crate::channel::stable_services_allowed() {
             updates_ui::start(self, false);
         }
     }
 
-    /// Help ▸ Check for Updates…: look now, and say so when GridCraft is up to date or the check fails.
+    /// Help ▸ Check for Updates…: reports that upstream ArtCraft auto-updates are disabled.
     pub fn check_for_updates(&mut self) {
+        if Self::disable_updates() {
+            self.message = Some((crate::channel::name().into(), "Automatic updates are disabled in GridStrike.".into()));
+            return;
+        }
         // Never from the nightly channel: a check would download into, and record in, the stable
         // app's folders, and an install would replace a Launcher-managed copy.
         if !crate::channel::stable_services_allowed() {
-            self.message = Some((crate::channel::name().into(), "GridCraft Nightly is updated by ArtCraft Launcher.".into()));
+            self.message = Some((crate::channel::name().into(), "GridStrike Nightly is updated by its launcher.".into()));
             return;
         }
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::start(self, true);
         #[cfg(target_arch = "wasm32")]
         {
-            self.message = Some(("GridCraft".into(), "The web version is always the latest release.".into()));
+            self.message = Some(("GridStrike".into(), "The web version is always the latest release.".into()));
         }
     }
 
-    /// Starts the install helper of an update that is ready, so it installs once the process has
-    /// exited (a no-op on the web, and when no update is ready). Call it in `on_exit` when the
-    /// process ends there, since the app is then never dropped.
+    /// Starts the install helper of an update that is ready (no-op while updates are disabled).
     pub fn start_pending_update(&mut self) {
+        if Self::disable_updates() {
+            return;
+        }
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::start_pending_update(self);
     }

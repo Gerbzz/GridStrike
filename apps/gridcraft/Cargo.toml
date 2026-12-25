@@ -2,10 +2,13 @@
 name = "gridcraft"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
-default-run = "gridcraft"
-description = "GridCraft desktop app"
+default-run = "gridstrike"
+description = "GridStrike desktop app adapted from GridCraft"
+
+[[bin]]
+name = "gridstrike"
+path = "src/main.rs"
 
 [lints]
 workspace = true

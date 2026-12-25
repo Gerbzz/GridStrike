@@ -16,6 +16,7 @@ pub mod display;
 pub mod file_access;
 pub mod fill;
 pub mod io;
+pub mod legacy;
 pub mod links;
 pub mod macros;
 pub mod outline;

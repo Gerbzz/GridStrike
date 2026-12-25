@@ -9,7 +9,7 @@ impl SheetApp {
             Err(e) if e.contains(gridcraft_engine::io::MODIFY_PASSWORD_REQUIRED) => {
                 self.open_dialog("openPassword", json!({"path": path, "modify": true}))
             }
-            Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
+            Err(e) => self.message = Some(("GridStrike".into(), clean_error(&e))),
         }
         self.after_engine();
     }
@@ -119,7 +119,7 @@ impl SheetApp {
                     self.backstage = None;
                     self.open_dialog("openPassword", json!({"name": name, "base64": b64, "modify": true}));
                 }
-                Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
+                Err(e) => self.message = Some(("GridStrike".into(), clean_error(&e))),
             }
             self.after_engine();
         }
@@ -129,7 +129,7 @@ impl SheetApp {
     /// `logic` so a hidden or logic-only frame still saves; the monotonic timestamp check keeps a
     /// forced hidden UI pass from saving the same change twice.
     pub(super) fn autosave(&mut self, ctx: &egui::Context) {
-        let dirty_xlsx = self.session.active().is_some_and(|d| d.is_dirty() && d.path.as_deref().is_some_and(|p| p.ends_with(".xlsx")));
+        let dirty_xlsx = self.session.active().is_some_and(|d| d.is_dirty() && d.path.as_deref().is_some_and(autosave_xlsx_path));
         // A workbook saved since an agent changed it is the person's again.
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -160,13 +160,23 @@ impl SheetApp {
             // Changes an agent made are saved only inside its folders (an agent's edit to a workbook
             // the person opened elsewhere waits for the person's own Save).
             #[cfg(not(target_arch = "wasm32"))]
-            {
+            let save_result = {
                 let roots = self.session.active().and_then(|d| self.agent_changed.get(&d.uid).cloned());
                 let session = &mut self.session;
-                let _ = gridcraft_engine::file_access::confine(roots.as_ref(), || session.run("file.save", json!({})));
-            }
+                gridcraft_engine::file_access::confine(roots.as_ref(), || session.run("file.save", json!({})))
+            };
             #[cfg(target_arch = "wasm32")]
-            let _ = self.session.run("file.save", json!({}));
+            let save_result = self.session.run("file.save", json!({}));
+            if let Err(e) = save_result {
+                self.ui.autosave = false;
+                self.message = Some((
+                    "AutoSave failed".into(),
+                    format!(
+                        "{}\n\nAutomatic saving is paused. Save manually or re-enable AutoSave after fixing the problem.",
+                        clean_error(&e.to_string())
+                    ),
+                ));
+            }
         } else if self.ui.autosave && dirty_xlsx {
             // Keep checking even when no input arrives while the window is hidden.
             ctx.request_repaint_after(std::time::Duration::from_secs(2));
@@ -190,6 +200,10 @@ impl SheetApp {
     pub fn toggle_autosave(&mut self) {
         self.ui.autosave = !self.ui.autosave;
     }
+}
+
+fn autosave_xlsx_path(path: &str) -> bool {
+    std::path::Path::new(path).extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ext.eq_ignore_ascii_case("xlsx"))
 }
 
 #[cfg(test)]

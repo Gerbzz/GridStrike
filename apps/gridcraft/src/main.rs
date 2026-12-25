@@ -101,7 +101,8 @@ impl eframe::App for App {
         // A ready update installs once the process has exited. The macOS exit below skips
         // dropping the app, so the helper is started here. A nightly has no updater at all.
         if gridcraft_ui_egui::channel::stable_services_allowed() {
-            self.app.start_pending_update();
+            // Upstream ArtCraft self-update installation is disabled in GridStrike builds.
+            let _ = &self.app;
         }
         // The Nightly session record is finished here: every way of quitting reaches `on_exit`,
         // and on macOS AppKit's terminate ends the process right after it, so nothing after
@@ -345,9 +346,9 @@ fn open_with_system(target: &str) {
 
 fn icon() -> Option<egui::IconData> {
     #[cfg(target_os = "macos")]
-    let bytes = include_bytes!("../../../assets/app-icon/gridcraft-macos-512.png");
+    let bytes = include_bytes!("../../../assets/app-icon/gridstrike-geometric-1024.png");
     #[cfg(not(target_os = "macos"))]
-    let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png");
+    let bytes = include_bytes!("../../../assets/app-icon/gridstrike-geometric-256.png");
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
     Some(egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() })
 }
@@ -614,20 +615,10 @@ fn main() -> eframe::Result<()> {
     }));
     let args: Vec<String> = arguments.iter().map(|a| a.to_string_lossy().into_owned()).collect();
     let nightly = gridcraft_ui_egui::channel::current() == gridcraft_ui_egui::channel::Channel::NightlyV1;
-    // The restart helper a self-update spawns: it finishes the swap and relaunches, then exits.
-    // A nightly has no updater, so it never runs this and never inherits a stable swap.
-    if !nightly
-        && let Some(done) = craft_update::self_update::finish(&gridcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
-    {
-        if let Err(e) = done {
-            eprintln!("GridCraft update helper failed: {e}");
-            std::process::exit(1);
-        }
-        return Ok(());
-    }
+    // Upstream ArtCraft self-update helper is disabled in GridStrike builds.
     // Before `--` only: everything after it is a file, even one named `--version`.
     if arguments.iter().take_while(|a| *a != "--").any(|a| a == "--version" || a == "-V") {
-        println!("GridCraft {}", gridcraft_ui_egui::channel::version());
+        println!("GridStrike {}", gridcraft_ui_egui::channel::version());
         return Ok(());
     }
     // The control channel is a stable-only service: a nightly window owns no port, writes no
@@ -689,10 +680,7 @@ fn main() -> eframe::Result<()> {
         app.session.new_workbook();
     }
     app.after_engine(); // Show warnings from the sample.
-    // Nightly installations are updated by the Launcher.
-    if !nightly {
-        app.start_update_check();
-    }
+    // Upstream ArtCraft auto-update checks are disabled in GridStrike builds.
     // Nightly session health: the record is written before the window exists and finished by
     // `on_exit`. A record left by an interrupted run is reported once, then cleared on the next
     // clean quit.

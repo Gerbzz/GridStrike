@@ -28,10 +28,10 @@ use crate::headless::Headless;
 
 /// The id the ArtCraft Launcher's app list names GridCraft by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "gridcraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/GridCraft`).
-pub const APP_NAME: &str = "GridCraft";
+/// The app's name in messages and its default agent folder.
+pub const APP_NAME: &str = "GridStrike";
 /// The desktop app's file name beside the CLI (without `.exe`).
-pub const APP_EXE: &str = "gridcraft";
+pub const APP_EXE: &str = "gridstrike";
 /// The agent settings in the settings folder: `{"controlPort", "readRoot", "writeRoot",
 /// "whenAppClosed", "allowAgentControl"}` (`craft_control::agents::AgentSettings`). The app writes it
 /// when they change, so `gridcraft-cli mcp` reads the current choice on every tool call.
@@ -48,13 +48,13 @@ const MAX_SETTINGS_FILE: u64 = 64 * 1024;
 /// `prefs.json` and its agent files there; `gridcraft-cli mcp` looks for the open window there.
 pub fn settings_dir_for(platform: &str, env: &impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
     match platform {
-        "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridCraft")),
-        "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridCraft")),
+        "macos" => env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/GridStrike")),
+        "windows" => env("APPDATA").map(|a| PathBuf::from(a).join("GridStrike")),
         _ => env("XDG_CONFIG_HOME")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config")))
-            .map(|c| c.join("gridcraft")),
+            .map(|c| c.join("gridstrike")),
     }
 }
 

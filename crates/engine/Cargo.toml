@@ -2,7 +2,6 @@
 name = "gridcraft-engine"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 description = "GridCraft engine: sessions, commands, history, clipboard, fill, sort, filter"
 
 [lints]
@@ -29,6 +28,7 @@ craft-gridcraft-format = { workspace = true }
 gridcraft-chart = { workspace = true }
 gridcraft-pdf = { workspace = true }
 gridcraft-math = { workspace = true }
+legacy-gridstrike = { package = "gridstrike", path = "../../legacy/gridstrike" }
 image = { workspace = true }
 unicode-segmentation = "=1.13.3"
 url = "2.5"

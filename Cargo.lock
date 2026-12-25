@@ -3264,6 +3264,7 @@ dependencies = [
  "gridcraft-numfmt",
  "gridcraft-pdf",
  "gridcraft-xlsx",
+ "gridstrike",
  "image",
  "log",
  "serde",
@@ -3441,6 +3442,16 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "gridstrike"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "uuid",
  "zip",
 ]
 

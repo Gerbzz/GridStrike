@@ -12,6 +12,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"}", always, new_workbook),
         cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook, {modifyPassword} for one with a password to modify (or {readOnly: true} to open it without; Save then asks for a new file), and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
+        cmd!(noundo "file.importLegacy", "Import Older Strike Workbook", ["File"], None, "{path: .gstrike}; validates the old archive, opens an unsaved native workbook, and requires Save As", always, import_legacy),
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?} (xlsx by default; .csv/.tsv/.json/.html/.pdf by extension) → {path, bytes, warnings?: what the format could not keep}", has_doc, |s, p| losses::reported(s, "file.save", p, save)),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path} (.xlsx, .csv, .tsv, .json, .html, or .pdf: a PDF of the active sheet) → {path, bytes, warnings?: what the format could not keep}", has_doc, |s, p| losses::reported(s, "file.saveAs", p, save_as)),
         cmd!(query "file.saveBytes", "Encode Workbook", [], None, "{format?: xlsx|csv|tsv|json|html} → {base64, warnings?: what the format could not keep}", has_doc, |s, p| losses::reported_bytes(s, p, save_bytes)),
@@ -46,6 +47,20 @@ fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
         None => s.new_workbook(),
     };
     Ok(json!({"index": i, "title": s.doc()?.display_title()}))
+}
+
+/// Explicit copy-based import of an earlier `.gstrike` archive; leaves the source untouched.
+fn import_legacy(s: &mut Session, p: &Json) -> Result<Json> {
+    let path = str_param(p, "path").ok_or_else(|| bad("file.importLegacy", "missing `path`"))?;
+    let source = std::path::Path::new(path);
+    if !source.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("gstrike")) {
+        return Err(bad("file.importLegacy", "choose a .gstrike file"));
+    }
+    let wb = crate::legacy::convert_path(source)?;
+    let title = format!("{} (imported).xlsx", source.file_stem().and_then(|s| s.to_str()).unwrap_or("Book"));
+    let sheets = wb.sheets.iter().map(|sheet| sheet.name.clone()).collect::<Vec<_>>();
+    let i = s.add_document(DocState::new(wb, None, title, crate::Trust::Local));
+    Ok(json!({"index": i, "source": path, "sheets": sheets, "saveAsRequired": true, "historyReset": true}))
 }
 
 /// Open a file or supplied bytes, then attach its document under the current session region.
