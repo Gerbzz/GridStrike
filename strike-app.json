@@ -1,0 +1,26 @@
+{
+  "id": "gridstrike",
+  "name": "GridStrike",
+  "repo": "Gerbzz/GridStrike",
+  "category": "Office",
+  "lane": "bucket_a",
+  "upstream": "https://github.com/storytold/gridcraft",
+  "upstream_commit": "88c5a8e30b264381f103603d13d406a682449fa4",
+  "version": "0.20.0",
+  "stack": "rust-egui",
+  "binary_name": "gridstrike.exe",
+  "cli_binary_name": "gridcraft-cli.exe",
+  "portable_zip_pattern": "GridStrike-windows-x64.zip",
+  "appdata_dir": "%APPDATA%\\GridStrike",
+  "app_id": "org.strike.gridstrike",
+  "publisher": "Pro Web Dev Solutions",
+  "file_associations": [
+    ".xlsx",
+    ".xlsm",
+    ".xls",
+    ".csv",
+    ".tsv",
+    ".ods"
+  ],
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

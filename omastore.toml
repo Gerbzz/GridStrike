@@ -1,0 +1,11 @@
+kind = "app"
+categories = ["Office"]
+icon = "assets/app-icon/gridstrike-geometric-256.png"
+
+[linux.x86_64]
+asset = "gridstrike-{version}-linux-x86_64.tar.gz"
+exec = "gridstrike-{version}-linux-x86_64/bin/gridstrike"
+
+[linux.aarch64]
+asset = "gridstrike-{version}-linux-aarch64.tar.gz"
+exec = "gridstrike-{version}-linux-aarch64/bin/gridstrike"

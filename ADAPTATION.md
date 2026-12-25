@@ -1,6 +1,12 @@
 # GridStrike source adaptation
 
-- Donor: [storytold/gridcraft](https://github.com/storytold/gridcraft) commit `3926d21aa9a79d272b9f71ae60d67d7d7e5bd2c2`.
+- Donor: [storytold/gridcraft](https://github.com/storytold/gridcraft) commit `88c5a8e30b264381f103603d13d406a682449fa4` (v0.20.0, +4,830 commits ahead of prior base `3926d21aa9a79d272b9f71ae60d67d7d7e5bd2c2`).
+- Upstream CI workflows (`.github/workflows/*`), agent rules (`AGENTS.md`, `CLAUDE.md`), ArtCraft brand marks (`docs/brand/`), and donor app icons (`assets/app-icon/`) are removed on branch `upgrade/craft-20261225`, with `.gitattributes` (`* -text`) restored.
+- Upstream auto-update checks (`craft-update` startup, manual check, and self-update helper) are disabled via `SheetApp::disable_updates()`.
+- GridStrike settings/config folder resolves to `%APPDATA%\GridStrike` (Windows), `~/Library/Application Support/GridStrike` (macOS), and `$XDG_CONFIG_HOME/gridstrike` (`~/.config/gridstrike`, Linux).
+- Upstream `crates/engine/src/io.rs` now includes a pinned-directory `cap_std` + `getrandom` atomic writer, superseding the earlier `safe_save.rs` helper.
+- GridStrike's AutoSave fixes (case-insensitive `.xlsx`/`.XLSX` path matching and pausing AutoSave with an error dialog on save failure) are replayed in `crates/ui-egui/src/app/files.rs`.
+- Upstream `crates/formula/src/parser.rs` (`MAX_FORMULA_LEN = 8_192`) and `crates/functions/src/stat/descriptive.rs` (`f64::midpoint`) natively include the formula limits and safe median midpoint fixes previously backported.
 - Includes the native desktop, CLI and web source, the full formula/calculation/model/XLSX/chart/PDF/engine/egui source graph, workspace manifests and lockfile, and local development tooling. The desktop target is `gridstrike`; native document behavior and internal donor crate names remain.
 - GridStrike identity changes cover Windows metadata, app ID, settings folder, common UI titles, About panel and a simple spreadsheet icon. Restricted ArtCraft brand material and donor app icons are excluded. The original dual-license files and `NOTICE` remain unchanged; the donor asset ledger is preserved separately as `UPSTREAM_ATTRIBUTION.md`.
 - The original `.gstrike` implementation is included at `legacy/gridstrike` solely as a source reader for the explicit importer. The engine path dependency resolves inside this repository. It does not replace the current native desktop or silently convert old files.

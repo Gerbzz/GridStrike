@@ -18,7 +18,17 @@ fn editable_workbook_recalculates_and_exports_guarded_csv() {
 
     let mut session = Session::new();
     session.new_workbook();
-    for (cell, input) in [("A1", "Quantity"), ("B1", "Price"), ("C1", "Total"), ("A2", "2"), ("B2", "9"), ("C2", "=A2*B2"), ("D2", "@SUM(1,1)"), ("E2", " =1+1"), ("F2", "-7")] {
+    for (cell, input) in [
+        ("A1", "Quantity"),
+        ("B1", "Price"),
+        ("C1", "Total"),
+        ("A2", "2"),
+        ("B2", "9"),
+        ("C2", "=A2*B2"),
+        ("D2", "@SUM(1,1)"),
+        ("E2", " =1+1"),
+        ("F2", "-7"),
+    ] {
         session.execute("cell.set", json!({"cell": cell, "input": input})).unwrap();
     }
     assert_eq!(value(&session, "C2"), Value::number(18.0));
@@ -30,7 +40,7 @@ fn editable_workbook_recalculates_and_exports_guarded_csv() {
 
     let (reopened, _) = io::open_bytes("self-authored-budget.xlsx", &std::fs::read(&xlsx).unwrap()).unwrap();
     let mut session = Session::new();
-    session.add_document(DocState::new(reopened, None, "Budget".into()));
+    session.add_document(DocState::new(reopened, None, "Budget".into(), gridcraft_engine::Trust::Local));
     assert_eq!(value(&session, "C2"), Value::number(18.0));
     assert_eq!(session.doc().unwrap().wb.active().unwrap().cell(CellRef::parse("C2").unwrap()).unwrap().formula.as_ref().unwrap().text, "A2*B2");
     session.execute("cell.set", json!({"cell": "A2", "input": "3"})).unwrap();
