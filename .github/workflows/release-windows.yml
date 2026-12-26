@@ -2,6 +2,12 @@ name: Release Windows x64
 
 on:
   workflow_dispatch:
+    inputs:
+      require_signed:
+        description: 'Fail the build if Azure Artifact Signing credentials are not configured'
+        required: false
+        default: false
+        type: boolean
   push:
     tags:
       - 'v*'
@@ -18,6 +24,9 @@ jobs:
     name: Build & Package GridStrike (Windows x64)
     runs-on: windows-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -39,14 +48,12 @@ jobs:
         shell: pwsh
         run: cargo build --locked --release --target x86_64-pc-windows-msvc -p gridcraft --bin gridstrike -p gridcraft-cli --bin gridcraft-cli
 
-      - name: Stage portable bundle and build manifest
+      - name: Stage portable bundle
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $targetDir = 'target/x86_64-pc-windows-msvc/release'
           $stageDir = 'dist/GridStrike-windows-x64'
-          $zipPath = 'dist/GridStrike-windows-x64.zip'
-          $manifestPath = 'dist/build-manifest.json'
 
           if (Test-Path 'dist') {
             Remove-Item -Recurse -Force 'dist'
@@ -68,6 +75,117 @@ jobs:
               Copy-Item -Path $doc -Destination (Join-Path $stageDir $doc)
             }
           }
+
+      - name: Check Windows signing configuration
+        id: sign_cfg
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT || secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT || secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ vars.AZURE_CERT_PROFILE || secrets.AZURE_CERT_PROFILE }}
+          REQUIRE_SIGNED: ${{ inputs.require_signed || github.event.inputs.require_signed }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $clientId = "$($env:AZURE_CLIENT_ID)".Trim()
+          $tenantId = "$($env:AZURE_TENANT_ID)".Trim()
+          $clientSecret = "$($env:AZURE_CLIENT_SECRET)".Trim()
+          $endpoint = "$($env:AZURE_SIGNING_ENDPOINT)".Trim()
+          $account = "$($env:AZURE_SIGNING_ACCOUNT)".Trim()
+          $profile = "$($env:AZURE_CERT_PROFILE)".Trim()
+          $requireSigned = ("$($env:REQUIRE_SIGNED)".Trim().ToLowerInvariant() -eq 'true')
+
+          $hasCore = (-not [string]::IsNullOrWhiteSpace($clientId)) -and
+                     (-not [string]::IsNullOrWhiteSpace($tenantId)) -and
+                     (-not [string]::IsNullOrWhiteSpace($endpoint)) -and
+                     (-not [string]::IsNullOrWhiteSpace($account)) -and
+                     (-not [string]::IsNullOrWhiteSpace($profile))
+
+          $enabled = if ($hasCore) { 'true' } else { 'false' }
+          $useOidc = if ($hasCore -and [string]::IsNullOrWhiteSpace($clientSecret)) { 'true' } else { 'false' }
+
+          "enabled=$enabled" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "use_oidc=$useOidc" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "endpoint=$endpoint" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "account=$account" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "profile=$profile" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "SIGNING_ENABLED=$enabled" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          if ($enabled -eq 'true') {
+            $authMode = if ($useOidc -eq 'true') { 'OIDC' } else { 'Service Principal' }
+            Write-Host "Azure Artifact Signing enabled ($authMode): account=$account profile=$profile"
+          } elseif ($requireSigned) {
+            throw 'Azure Artifact Signing is required (require_signed=true), but signing credentials are not configured.'
+          } else {
+            Write-Output '::warning::Azure Artifact Signing not configured; building unsigned release artifacts.'
+          }
+
+      - name: Azure Login (OIDC)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          allow-no-subscriptions: true
+
+      - name: Sign staged Windows binaries (OIDC)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ steps.sign_cfg.outputs.endpoint }}
+          signing-account-name: ${{ steps.sign_cfg.outputs.account }}
+          certificate-profile-name: ${{ steps.sign_cfg.outputs.profile }}
+          files-folder: ${{ github.workspace }}/dist/GridStrike-windows-x64
+          files-folder-filter: 'exe,msi'
+          files-folder-recurse: true
+          file-digest: 'SHA256'
+          timestamp-rfc3161: 'http://timestamp.acs.microsoft.com'
+          timestamp-digest: 'SHA256'
+
+      - name: Sign staged Windows binaries (Service Principal)
+        if: steps.sign_cfg.outputs.enabled == 'true' && steps.sign_cfg.outputs.use_oidc != 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ steps.sign_cfg.outputs.endpoint }}
+          signing-account-name: ${{ steps.sign_cfg.outputs.account }}
+          certificate-profile-name: ${{ steps.sign_cfg.outputs.profile }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          files-folder: ${{ github.workspace }}/dist/GridStrike-windows-x64
+          files-folder-filter: 'exe,msi'
+          files-folder-recurse: true
+          file-digest: 'SHA256'
+          timestamp-rfc3161: 'http://timestamp.acs.microsoft.com'
+          timestamp-digest: 'SHA256'
+
+      - name: Verify Authenticode signatures
+        if: steps.sign_cfg.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $targets = @(Get-ChildItem -LiteralPath 'dist/GridStrike-windows-x64' -Recurse -File | Where-Object { $_.Extension -in @('.exe', '.msi') })
+          if ($targets.Count -eq 0) {
+            throw 'No staged .exe or .msi files found for Authenticode verification.'
+          }
+          foreach ($f in $targets) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $f.FullName
+            Write-Host "$($f.FullName): Status=$($sig.Status)"
+            if ($sig.Status -ne 'Valid') {
+              throw "Invalid Authenticode signature on $($f.FullName): $($sig.Status) ($($sig.StatusMessage))"
+            }
+          }
+
+      - name: Package portable bundle and build manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageDir = 'dist/GridStrike-windows-x64'
+          $zipPath = 'dist/GridStrike-windows-x64.zip'
+          $manifestPath = 'dist/build-manifest.json'
 
           $appMeta = Get-Content -Raw 'strike-app.json' | ConvertFrom-Json
           $version = if ($env:GITHUB_REF_NAME -match '^v(.+)$') {
@@ -97,6 +215,7 @@ jobs:
             target         = 'x86_64-pc-windows-msvc'
             binary_name    = 'gridstrike.exe'
             archive_name   = 'GridStrike-windows-x64.zip'
+            signed         = ($env:SIGNING_ENABLED -eq 'true')
             built_at_utc   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
             files          = $files
             archive_sha256 = $null
