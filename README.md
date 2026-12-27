@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/branding/GridStrike-geometric.svg" alt="GridStrike: cells resolve into a strong subtotal rail" width="160" height="160">
+  <img src="assets/branding/GridStrike.png" alt="GridStrike v2 instant-recognition logo" width="160" height="160">
 </p>
 
 <h1 align="center">GridStrike</h1>
