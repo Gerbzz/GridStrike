@@ -22,11 +22,30 @@ const ENV_SENSITIVE: &[&str] = &["review.spelling"];
 const UI_CLEAN_COMMANDS: &[&str] = &["options.highlightActiveRow"];
 
 /// Commands that the UI turns into a dialog when invoked menu-style with no params (the engine
-/// command itself errors without them). Never probed; their tests assert the dialog opens.
+/// command itself errors or returns query data without opening UI). Never probed; their tests
+/// assert the dialog opens.
 const UI_DIALOG_COMMANDS: &[(&str, &str)] = &[
     ("insert.recommendedCharts", "recommendedCharts"),
     ("data.scenarioManager", "scenarioManager"),
     ("data.dataTable", "dataTable"),
+    ("edit.find", "find"),
+    ("edit.replace", "find"),
+    ("home.addIns", "agents"),
+    ("formulas.moreFunctions", "insertFunction"),
+    ("data.queriesConnections", "queriesConnections"),
+];
+
+/// Commands that open a side task pane when invoked menu-style via KeyTips or Command Palette.
+const UI_PANE_COMMANDS: &[(&str, &str)] = &[
+    ("arrange.selectionPane", "selection"),
+    ("formulas.watchWindow", "watch"),
+];
+
+/// Formula auditing trace commands that populate `app.grid.trace` or show a no-arrows toast.
+const UI_TRACE_COMMANDS: &[&str] = &[
+    "formulas.tracePrecedents",
+    "formulas.traceDependents",
+    "formulas.traceError",
 ];
 
 /// Format generated source through `rustfmt` so the checked-in file matches
@@ -83,7 +102,11 @@ fn probe_live_commands(calls: &[(String, String)]) -> Probe {
             map.insert(key, 1);
             continue;
         }
-        if ENV_SENSITIVE.contains(&id.as_str()) || UI_DIALOG_COMMANDS.iter().any(|(c, _)| c == id) {
+        if ENV_SENSITIVE.contains(&id.as_str())
+            || UI_DIALOG_COMMANDS.iter().any(|(c, _)| c == id)
+            || UI_PANE_COMMANDS.iter().any(|(c, _)| c == id)
+            || UI_TRACE_COMMANDS.contains(&id.as_str())
+        {
             continue;
         }
         let params = if params.is_empty() { serde_json::json!({}) } else { serde_json::from_str(params).unwrap_or_default() };
@@ -321,6 +344,18 @@ fn render_tests(entries: &[Entry], probe: &Probe) -> String {
                     seq = e.seq,
                 )
             }
+            "command" if UI_PANE_COMMANDS.iter().any(|(c, _)| *c == e.target) => {
+                let pane = UI_PANE_COMMANDS.iter().find(|(c, _)| *c == e.target).map_or("", |(_, p)| p);
+                format!(
+                    "sequence(&mut h, {seq:?}, false);\n    assert_eq!(h.state().grid.pane.as_deref(), Some({pane:?}), \"{seq} must open the {pane} pane\");\n    assert!(h.state().message.is_none(), \"{seq} must not show an error alert\");",
+                    seq = e.seq,
+                )
+            }
+            "command" if UI_TRACE_COMMANDS.contains(&e.target.as_str()) => format!(
+                "sequence(&mut h, {seq:?}, false);\n    assert!(h.state().message.is_none() && (h.state().grid.trace.is_some() || h.state().toast.is_some()), \"{seq} must run {id} cleanly\");",
+                seq = e.seq,
+                id = e.target,
+            ),
             "command" => match probe.get(&e.probe_key()).copied().unwrap_or(2) {
                 0 => format!(
                     "sequence(&mut h, {seq:?}, false);\n    assert!(h.state().session.journal.iter().any(|(id, _)| id == {id:?}), \"{seq} must journal {id}\");",

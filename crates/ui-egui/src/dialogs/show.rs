@@ -219,7 +219,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
         "about" => 760.0,
         "insertFunction" | "functionArguments" | "commandSearch" | "nameManager" | "manageRules" | "newFormattingRule" | "journal" | "agents"
         | "equation" | "shortcuts" | "errorChecking" | "evaluateFormula" | "accessibility" | "headerFooter" => 520.0,
-        "macros" | "scenarioManager" | "statistics" => 480.0,
+        "macros" | "scenarioManager" | "statistics" | "queriesConnections" => 480.0,
         "recommendedCharts" => 600.0,
         "analysisToolPak" | "dataTable" => 430.0,
         "solver" => 460.0,
@@ -285,6 +285,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "goalSeek" => goal_seek(app, ui, &mut d, &mut confirm, &mut open),
                 "scenarioManager" => scenario_manager(app, ui, &mut d, &mut open),
                 "dataTable" => data_table(app, ui, &mut d, &mut confirm, &mut open),
+                "queriesConnections" => inspect::queries_connections(app, ui, &mut d, &mut open),
                 "equation" => crate::equation::editor(app, ui, &mut d, &mut confirm, &mut open),
                 "pasteSpecial" => paste_special(app, ui, &mut d, &mut confirm, &mut open),
                 "analysisToolPak" => analysis_toolpak(app, ui, &mut d, &mut confirm, &mut open),

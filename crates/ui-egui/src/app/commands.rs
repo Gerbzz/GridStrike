@@ -184,6 +184,96 @@ impl SheetApp {
         if id == "data.dataTable" && params.get("range").is_none() {
             return self.open_dialog("dataTable", json!({}));
         }
+        // Task panes opened via KeyTips or Command Palette (`arrange.selectionPane`, `formulas.watchWindow`).
+        if id == "arrange.selectionPane" {
+            self.grid.pane = Some("selection".into());
+            return;
+        }
+        if id == "formulas.watchWindow" && params.get("add").is_none() && params.get("remove").is_none() {
+            self.grid.pane = Some("watch".into());
+            return;
+        }
+        // Formula auditing arrows: clear or paint `app.grid.trace` instead of discarding query JSON.
+        if id == "formulas.removeArrows" {
+            self.grid.trace = None;
+            if let Err(e) = self.run(id, params) {
+                self.alert(e);
+            }
+            return;
+        }
+        if matches!(id, "formulas.tracePrecedents" | "formulas.traceDependents" | "formulas.traceError") {
+            match self.run(id, params) {
+                Ok(r) => {
+                    let trace = crate::grid::Trace::new(self, r);
+                    if trace.as_ref().is_some_and(|t| !t.arrows.is_empty()) {
+                        self.grid.trace = trace;
+                    } else {
+                        let msg = match id {
+                            "formulas.tracePrecedents" => "No formula precedents found for the active cell.",
+                            "formulas.traceDependents" => "No formula dependents found for the active cell.",
+                            _ => "No traceable error precedents found for the active cell.",
+                        };
+                        self.toast = Some((msg.into(), now_ms()));
+                    }
+                }
+                Err(e) if self.message.as_ref().is_some_and(|(_, m)| *m == e) => {}
+                Err(e) => self.alert(e),
+            }
+            return;
+        }
+        // Find / Replace invoked menu-style without a search term open the Find & Replace dialog.
+        if id == "edit.find" && params.get("what").and_then(Json::as_str).is_none() {
+            return self.open_dialog("find", json!({}));
+        }
+        if id == "edit.replace" && params.get("what").and_then(Json::as_str).is_none() {
+            return self.open_dialog("find", json!({"replace": true}));
+        }
+        // Interactive inspector, proofing, formula, macro, add-in, and connection dialogs when
+        // invoked from KeyTips or the Command Palette (programmatic callers still use `run`).
+        match id {
+            "review.workbookStatistics" => return self.open_dialog("statistics", json!({})),
+            "review.checkAccessibility" => return self.open_dialog("accessibility", json!({})),
+            "formulas.errorChecking" => return self.open_dialog("errorChecking", json!({})),
+            "formulas.evaluateFormula" if params.get("formula").is_none() => {
+                return self.open_dialog("evaluateFormula", json!({}));
+            }
+            "formulas.nameManager" => return self.open_dialog("nameManager", json!({})),
+            "review.spelling" => return self.open_dialog("spelling", json!({})),
+            "view.macros" | "automate.allScripts" => return self.open_dialog("macros", json!({})),
+            "formulas.recentlyUsed" => {
+                return self.open_dialog("insertFunction", json!({"category": crate::function_library::MOST_RECENTLY_USED}));
+            }
+            "formulas.financial" => return self.open_dialog("insertFunction", json!({"category": "Financial"})),
+            "formulas.logical" => return self.open_dialog("insertFunction", json!({"category": "Logical"})),
+            "formulas.text" => return self.open_dialog("insertFunction", json!({"category": "Text"})),
+            "formulas.dateTime" => return self.open_dialog("insertFunction", json!({"category": "Date & Time"})),
+            "formulas.lookupReference" => return self.open_dialog("insertFunction", json!({"category": "Lookup & Reference"})),
+            "formulas.mathTrig" => return self.open_dialog("insertFunction", json!({"category": "Math & Trig"})),
+            "formulas.moreFunctions" => {
+                let category = params
+                    .get("category")
+                    .and_then(Json::as_str)
+                    .map(crate::function_library::category_label)
+                    .unwrap_or("Statistical");
+                return self.open_dialog("insertFunction", json!({"category": category}));
+            }
+            "home.addIns" => return self.open_dialog("agents", json!({})),
+            "data.queriesConnections" => return self.open_dialog("queriesConnections", json!({})),
+            "file.printPreview" if params.get("page").is_none() => {
+                self.open_backstage(backstage::Page::Print);
+                return;
+            }
+            "pivot.fieldList" if params.get("pivot").is_none() => {
+                if crate::pivot_pane::active_pivot(self).is_some() {
+                    self.grid.pane = None;
+                    self.grid.pivot_fields = None;
+                } else {
+                    self.toast = Some(("Select a cell inside a PivotTable to view PivotTable Fields.".into(), now_ms()));
+                }
+                return;
+            }
+            _ => {}
+        }
         // Recommended Charts with no chart type named (ribbon button, keytip, command search) asks
         // which chart to insert; programmatic callers of `run` still get the first recommendation.
         if id == "insert.recommendedCharts" && params.get("type").is_none() {

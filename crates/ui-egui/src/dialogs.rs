@@ -823,6 +823,11 @@ impl Dialog {
                     .unwrap_or_default();
                 Dialog::custom("dataTable", "Data Table", json!({"range": range, "rowInput": "", "columnInput": ""}))
             }
+            "queriesConnections" => {
+                let mut d = Dialog::custom("queriesConnections", "Queries & Connections", json!({}));
+                d.result = app.session.run("data.queriesConnections", json!({})).ok();
+                d
+            }
             "shortcuts" => Dialog::custom("shortcuts", "Keyboard Shortcuts & Quick Start", json!({})),
             "forecastSheet" => Dialog::form(
                 "forecastSheet",

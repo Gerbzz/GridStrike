@@ -75,7 +75,7 @@ fn library_button(app: &mut SheetApp, ui: &mut Ui, item: &LibraryItem) {
 /// The Formulas tab: Insert Function, AutoSum, the function-category menus (names in the formula
 /// language, descriptions in the interface language), defined names, auditing and calculation.
 pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
-    let __k = big_button(ui, Icon::Function, "Insert\nFunction", "Insert Function (⇧F3)", false);
+    let __k = big_button(ui, Icon::Function, "Insert\nFunction", "Insert Function", false);
     control_keytip(app, ui, &__k, "dialog:insertFunction");
     if __k.clicked() {
         app.open_dialog("insertFunction", json!({}));
@@ -233,7 +233,7 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
         if __k.clicked() {
             act(app, "formulas.calculateNow", json!({}));
         }
-        let __k = small_button(ui, Icon::Sheet, "Calculate Sheet", "Calculate Sheet (⇧F9)", false);
+        let __k = small_button(ui, Icon::Sheet, "Calculate Sheet", "Calculate Sheet", false);
         control_keytip(app, ui, &__k, "formulas.calculateSheet");
         if __k.clicked() {
             act(app, "formulas.calculateSheet", json!({}));

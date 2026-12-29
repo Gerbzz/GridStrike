@@ -35,6 +35,9 @@ const TOOLTIP_SHORTCUTS: &[(&str, &str, &str)] = &[
     // The Control key, written the way each platform names it. macOS's ⌃ is supplied by its
     // system fonts; elsewhere the Windows spelling avoids a glyph no bundled face has.
     ("Show Formulas", "⌃`", "Ctrl+`"),
+    ("Insert Function", "⇧F3", "Shift+F3"),
+    ("Calculate Sheet", "⇧F9", "Shift+F9"),
+    ("New sheet", "⇧F11", "Shift+F11"),
 ];
 
 /// The shortcut a ribbon tooltip shows after `tip`, for this platform (`mac`).
@@ -46,7 +49,12 @@ pub fn tooltip_shortcut(tip: &str, mac: bool) -> Option<&'static str> {
 /// shows them ("Bold (Ctrl+B)" on Windows, "Bold (⌘B)" on macOS).
 fn tip_text(ui: &Ui, tip: &str) -> String {
     // A name shared with a two-line ribbon label (Czech "Automatický\nsoučet") reads as one line.
-    let name = tr(ui, tip).replace('\n', " ");
+    let raw_name = tr(ui, tip);
+    let name = if tip == "New sheet" && raw_name == "New sheet" {
+        tr(ui, "New sheet (⇧F11)").trim_end_matches(" (⇧F11)").replace('\n', " ")
+    } else {
+        raw_name.replace('\n', " ")
+    };
     let text = match tooltip_shortcut(tip, ui.ctx().os() == egui::os::OperatingSystem::Mac) {
         Some(keys) => format!("{name} ({keys})"),
         None => name,
@@ -845,7 +853,7 @@ mod tooltip_shortcut_tests {
         assert_eq!(tooltip_shortcut("Search commands", false), None);
         for (name, mac, other) in super::TOOLTIP_SHORTCUTS {
             assert!(!other.contains(['⌘', '⇧', '⌥']), "{name}: {other}");
-            assert!(mac.starts_with('⌘') || mac.starts_with('⌃'), "{name}: {mac}");
+            assert!(mac.starts_with('⌘') || mac.starts_with('⌃') || mac.starts_with('⇧'), "{name}: {mac}");
         }
     }
 

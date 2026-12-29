@@ -430,7 +430,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                         });
                 });
                 ui.add_space(6.0);
-                if crate::widgets::icon_button(ui, Icon::Plus, t.text_dim, app.ui.language.tr("New sheet (⇧F11)"), vec2(26.0, 26.0)).clicked() {
+                if crate::widgets::icon_button(ui, Icon::Plus, t.text_dim, "New sheet", vec2(26.0, 26.0)).clicked() {
                     app.run_or_alert("home.insertSheet", json!({}));
                 }
             }

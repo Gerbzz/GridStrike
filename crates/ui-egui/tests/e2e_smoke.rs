@@ -306,6 +306,159 @@ fn e2e_zero_dead_controls_and_zero_raw_json_sweep() {
 }
 
 #[test]
+fn e2e_command_palette_and_keytip_run_or_alert_zero_silent_noops() {
+    use egui::{Event, Key, Modifiers};
+
+    let mut s = Session::new();
+    s.execute("file.new", json!({"sample": "sales"})).unwrap();
+    // Seed a precedent/dependent formula chain (`L1=10`, `L2=L1*2`, `L3=L2+5`) and an error chain (`M1=0`, `M2=10/M1`, `M3=M2+1`).
+    for (cell, input) in [("L1", "10"), ("L2", "=L1*2"), ("L3", "=L2+5"), ("M1", "0"), ("M2", "=10/M1"), ("M3", "=M2+1")] {
+        s.execute("cell.set", json!({"cell": cell, "input": input})).unwrap();
+    }
+    let mut h = build_harness(s, 1440.0, 900.0, false, true);
+
+    // Helper to dispatch a KeyTip sequence through the real F10 input path.
+    let send_keytip = |h: &mut Harness, seq: &str| {
+        h.state_mut().dialog = None;
+        h.state_mut().message = None;
+        h.state_mut().toast = None;
+        h.state_mut().backstage = None;
+        h.state_mut().keytips.clear();
+        // Step one frame so any text-edit focus from a closed dialog clears before F10 arrives.
+        h.run_steps(2);
+        h.input_mut().events.extend([
+            Event::Key { key: Key::F10, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE },
+            Event::Key { key: Key::F10, physical_key: None, pressed: false, repeat: false, modifiers: Modifiers::NONE },
+        ]);
+        h.run_steps(2);
+        for ch in seq.chars() {
+            let k = Key::from_name(&ch.to_string()).unwrap();
+            h.input_mut().events.extend([
+                Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE },
+                Event::Text(ch.to_ascii_lowercase().to_string()),
+                Event::Key { key: k, physical_key: None, pressed: false, repeat: false, modifiers: Modifiers::NONE },
+            ]);
+            h.run_steps(2);
+        }
+        h.run_steps(2);
+    };
+
+    // 1. KeyTips HFDO & WVN -> Selection Pane; MW -> Watch Window.
+    send_keytip(&mut h, "HFDO");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("selection"), "HFDO must open Selection Pane");
+    assert!(h.state().message.is_none());
+
+    h.state_mut().grid.pane = None;
+    send_keytip(&mut h, "WVN");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("selection"), "WVN must open Selection Pane");
+    assert!(h.state().message.is_none());
+
+    h.state_mut().grid.pane = None;
+    send_keytip(&mut h, "MW");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("watch"), "MW must open Watch Window");
+    assert!(h.state().message.is_none());
+    h.state_mut().grid.pane = None;
+
+    // 2. KeyTips MP (Trace Precedents), MD (Trace Dependents), MAP & MAA (Remove Arrows).
+    h.state_mut().run("selection.set", json!({"cell": "L2"})).unwrap();
+    send_keytip(&mut h, "MP");
+    assert!(
+        h.state().grid.trace.as_ref().is_some_and(|t| !t.arrows.is_empty()),
+        "MP must paint precedent trace arrows on L2"
+    );
+    send_keytip(&mut h, "MAP");
+    assert!(h.state().grid.trace.is_none(), "MAP must clear trace arrows");
+
+    h.state_mut().run("selection.set", json!({"cell": "L1"})).unwrap();
+    send_keytip(&mut h, "MD");
+    assert!(
+        h.state().grid.trace.as_ref().is_some_and(|t| !t.arrows.is_empty()),
+        "MD must paint dependent trace arrows on L1"
+    );
+    send_keytip(&mut h, "MAA");
+    assert!(h.state().grid.trace.is_none(), "MAA must clear trace arrows");
+
+    // Command Palette Trace Error (`formulas.traceError`) on M3 (`=M2+1`).
+    h.state_mut().run("selection.set", json!({"cell": "M3"})).unwrap();
+    h.state_mut().run_or_alert("formulas.traceError", json!({}));
+    assert!(
+        h.state().grid.trace.as_ref().is_some_and(|t| !t.arrows.is_empty()),
+        "Command Palette formulas.traceError must paint error trace arrows"
+    );
+    h.state_mut().run_or_alert("formulas.removeArrows", json!({}));
+    assert!(h.state().grid.trace.is_none(), "Command Palette formulas.removeArrows must clear trace arrows");
+
+    // 3. KeyTip HFDM & Command Palette edit.find / edit.replace open Find & Replace (zero error alerts).
+    send_keytip(&mut h, "HFDM");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("find"), "HFDM must open Find dialog");
+    assert!(h.state().message.is_none(), "HFDM must not pop a missing `what` alert");
+
+    h.state_mut().dialog = None;
+    h.state_mut().run_or_alert("edit.find", json!({}));
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("find"));
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.tab.as_str()), Some("Find"));
+    assert!(h.state().message.is_none());
+
+    h.state_mut().dialog = None;
+    h.state_mut().run_or_alert("edit.replace", json!({}));
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("find"));
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.tab.as_str()), Some("Replace"));
+    assert!(h.state().message.is_none());
+
+    // 4. KeyTips HAS, MUF, AK, AO, APS open their interactive dialogs.
+    for (seq, expected_dialog) in [
+        ("HAS", "agents"),
+        ("MUF", "insertFunction"),
+        ("AK", "queriesConnections"),
+        ("AO", "queriesConnections"),
+        ("APS", "queriesConnections"),
+    ] {
+        send_keytip(&mut h, seq);
+        assert_eq!(
+            h.state().dialog.as_ref().map(|d| d.name.as_str()),
+            Some(expected_dialog),
+            "KeyTip {seq} must open {expected_dialog} dialog"
+        );
+        assert!(h.state().message.is_none(), "KeyTip {seq} raised unexpected error: {:?}", h.state().message);
+    }
+
+    // 5. Command Palette query commands open their real interactive dialogs instead of silently discarding JSON.
+    h.state_mut().run("selection.set", json!({"cell": "G5"})).unwrap();
+    for (cmd_id, expected_dialog) in [
+        ("review.workbookStatistics", "statistics"),
+        ("review.checkAccessibility", "accessibility"),
+        ("formulas.errorChecking", "errorChecking"),
+        ("formulas.evaluateFormula", "evaluateFormula"),
+        ("formulas.nameManager", "nameManager"),
+        ("review.spelling", "spelling"),
+        ("view.macros", "macros"),
+        ("automate.allScripts", "macros"),
+        ("home.addIns", "agents"),
+        ("formulas.moreFunctions", "insertFunction"),
+        ("formulas.financial", "insertFunction"),
+        ("formulas.mathTrig", "insertFunction"),
+        ("data.queriesConnections", "queriesConnections"),
+    ] {
+        h.state_mut().dialog = None;
+        h.state_mut().message = None;
+        h.state_mut().run_or_alert(cmd_id, json!({}));
+        h.run_steps(2);
+        assert_eq!(
+            h.state().dialog.as_ref().map(|d| d.name.as_str()),
+            Some(expected_dialog),
+            "Command Palette `{cmd_id}` must open `{expected_dialog}` dialog"
+        );
+        assert!(h.state().message.is_none(), "Command Palette `{cmd_id}` raised error: {:?}", h.state().message);
+    }
+
+    // 6. OS-aware tooltip shortcuts use Shift+F* on Windows/Linux (never hardcoded macOS ⇧).
+    assert_eq!(gridcraft_ui_egui::widgets::tooltip_shortcut("Insert Function", false), Some("Shift+F3"));
+    assert_eq!(gridcraft_ui_egui::widgets::tooltip_shortcut("Calculate Sheet", false), Some("Shift+F9"));
+    assert_eq!(gridcraft_ui_egui::widgets::tooltip_shortcut("New sheet", false), Some("Shift+F11"));
+    assert_eq!(gridcraft_ui_egui::widgets::tooltip_shortcut("Insert Function", true), Some("⇧F3"));
+}
+
+#[test]
 fn e2e_responsive_viewport_640x420_and_1440x900_tab_strip_layout() {
     // 1440x900: Single-sheet Sales workbook must hug the sheet tab and give the horizontal scrollbar ample room.
     let mut s = Session::new();

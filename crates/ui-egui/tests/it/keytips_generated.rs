@@ -265,8 +265,14 @@ fn keytip_han_() {
 #[test]
 fn keytip_has_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "HAS", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "HAS must run home.addIns cleanly");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("agents"), "HAS must open the agents dialog");
 }
 
 #[test]
@@ -518,22 +524,30 @@ fn keytip_hfdg_() {
 #[test]
 fn keytip_hfdm_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "HFDM", false);
-    assert!(h.state().message.is_some() || h.state().toast.is_some(), "HFDM must invoke edit.find and surface its missing-params error");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("find"), "HFDM must open the find dialog");
 }
 
 #[test]
 fn keytip_hfdo_() {
     let mut h = harness(blank());
     sequence(&mut h, "HFDO", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "HFDO must run arrange.selectionPane cleanly");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("selection"), "HFDO must open the selection pane");
+    assert!(h.state().message.is_none(), "HFDO must not show an error alert");
 }
 
 #[test]
 fn keytip_hfdp_() {
     let mut h = harness(blank());
     sequence(&mut h, "HFDP", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "HFDP must run arrange.selectionPane cleanly");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("selection"), "HFDP must open the selection pane");
+    assert!(h.state().message.is_none(), "HFDP must not show an error alert");
 }
 
 #[test]
@@ -1617,7 +1631,10 @@ fn keytip_mc_() {
 fn keytip_md_() {
     let mut h = harness(blank());
     sequence(&mut h, "MD", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "MD must run formulas.traceDependents cleanly");
+    assert!(
+        h.state().message.is_none() && (h.state().grid.trace.is_some() || h.state().toast.is_some()),
+        "MD must run formulas.traceDependents cleanly"
+    );
 }
 
 #[test]
@@ -1720,7 +1737,10 @@ fn keytip_mo_() {
 fn keytip_mp_() {
     let mut h = harness(blank());
     sequence(&mut h, "MP", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "MP must run formulas.tracePrecedents cleanly");
+    assert!(
+        h.state().message.is_none() && (h.state().grid.trace.is_some() || h.state().toast.is_some()),
+        "MP must run formulas.tracePrecedents cleanly"
+    );
 }
 
 #[test]
@@ -1785,8 +1805,14 @@ fn keytip_muc_() {
 #[test]
 fn keytip_muf_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "MUF", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "MUF must run formulas.moreFunctions cleanly");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("insertFunction"), "MUF must open the insertFunction dialog");
 }
 
 #[test]
@@ -1821,7 +1847,8 @@ fn keytip_mv_() {
 fn keytip_mw_() {
     let mut h = harness(blank());
     sequence(&mut h, "MW", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "MW must run formulas.watchWindow cleanly");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("watch"), "MW must open the watch pane");
+    assert!(h.state().message.is_none(), "MW must not show an error alert");
 }
 
 #[test]
@@ -1953,8 +1980,14 @@ fn keytip_aj_() {
 #[test]
 fn keytip_ak_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "AK", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "AK must run data.queriesConnections cleanly");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("queriesConnections"), "AK must open the queriesConnections dialog");
 }
 
 #[test]
@@ -1967,8 +2000,14 @@ fn keytip_am_() {
 #[test]
 fn keytip_ao_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "AO", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "AO must run data.queriesConnections cleanly");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("queriesConnections"), "AO must open the queriesConnections dialog");
 }
 
 #[test]
@@ -2012,8 +2051,14 @@ fn keytip_apnt_() {
 #[test]
 fn keytip_aps_() {
     let mut h = harness(blank());
+    // The dialog previews chart types for the selected data, so the sheet needs some.
+    h.state_mut()
+        .session
+        .execute("range.setValues", serde_json::json!({"range": "A1", "values": [["Fruit", "Sales"], ["Apples", 5], ["Pears", 3]]}))
+        .unwrap();
+    h.state_mut().session.execute("selection.set", serde_json::json!({"range": "A1:B3"})).unwrap();
     sequence(&mut h, "APS", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "APS must run data.queriesConnections cleanly");
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("queriesConnections"), "APS must open the queriesConnections dialog");
 }
 
 #[test]
@@ -2386,7 +2431,8 @@ fn keytip_wvh_() {
 fn keytip_wvn_() {
     let mut h = harness(blank());
     sequence(&mut h, "WVN", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "WVN must run arrange.selectionPane cleanly");
+    assert_eq!(h.state().grid.pane.as_deref(), Some("selection"), "WVN must open the selection pane");
+    assert!(h.state().message.is_none(), "WVN must not show an error alert");
 }
 
 #[test]
@@ -2780,14 +2826,20 @@ fn keytip_tua_() {
 fn keytip_tud_() {
     let mut h = harness(blank());
     sequence(&mut h, "TUD", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "TUD must run formulas.traceDependents cleanly");
+    assert!(
+        h.state().message.is_none() && (h.state().grid.trace.is_some() || h.state().toast.is_some()),
+        "TUD must run formulas.traceDependents cleanly"
+    );
 }
 
 #[test]
 fn keytip_tut_() {
     let mut h = harness(blank());
     sequence(&mut h, "TUT", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "TUT must run formulas.tracePrecedents cleanly");
+    assert!(
+        h.state().message.is_none() && (h.state().grid.trace.is_some() || h.state().toast.is_some()),
+        "TUT must run formulas.tracePrecedents cleanly"
+    );
 }
 
 #[test]

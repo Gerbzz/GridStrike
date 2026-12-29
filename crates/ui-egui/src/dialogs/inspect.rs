@@ -1209,3 +1209,97 @@ pub(super) fn protect_sheet(ui: &mut Ui, d: &mut Dialog, confirm: &mut bool, ope
         });
     ok_cancel(ui, confirm, open);
 }
+
+/// Interactive Queries & Connections dialog listing workbook tables and imported data sources.
+pub(super) fn queries_connections(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, open: &mut bool) {
+    let t = Tokens::get(ui.ctx());
+    let items: Vec<Json> = d.result.as_ref().and_then(Json::as_array).cloned().unwrap_or_default();
+
+    ui.horizontal(|ui| {
+        let count_text = match items.len() {
+            0 => "No imported tables or data connections in this workbook.".to_string(),
+            1 => "1 table / data connection in this workbook".to_string(),
+            n => format!("{n} tables & data connections in this workbook"),
+        };
+        ui.label(RichText::new(count_text).strong().color(t.text));
+    });
+    ui.add_space(6.0);
+
+    if items.is_empty() {
+        egui::Frame::NONE
+            .fill(t.input_bg)
+            .corner_radius(6.0)
+            .inner_margin(12.0)
+            .stroke(Stroke::new(1.0, t.ribbon_border))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(
+                            "Imported CSV, TSV, and JSON files—along with worksheet tables—appear here so you can jump to them or refresh PivotTables.",
+                        )
+                        .color(t.text_dim),
+                    )
+                    .wrap(),
+                );
+            });
+    } else {
+        let mut jump: Option<(String, String)> = None;
+        egui::Frame::NONE
+            .fill(t.input_bg)
+            .corner_radius(6.0)
+            .inner_margin(8.0)
+            .stroke(Stroke::new(1.0, t.ribbon_border))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                    for (idx, item) in items.iter().enumerate() {
+                        let name = item["name"].as_str().unwrap_or("Table");
+                        let sheet = item["sheet"].as_str().unwrap_or("");
+                        let range = item["range"].as_str().unwrap_or("");
+                        let rows = item["rows"].as_u64().unwrap_or(0);
+                        ui.horizontal(|ui| {
+                            ui.vertical(|ui| {
+                                ui.label(RichText::new(name).strong().color(t.text));
+                                ui.label(
+                                    RichText::new(format!("{sheet}!{range}  ·  {rows} data {}", if rows == 1 { "row" } else { "rows" }))
+                                        .small()
+                                        .color(t.text_dim),
+                                );
+                            });
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui.small_button("Go to Table").clicked() {
+                                    jump = Some((sheet.to_string(), range.to_string()));
+                                }
+                            });
+                        });
+                        if idx + 1 < items.len() {
+                            ui.separator();
+                        }
+                    }
+                });
+            });
+        if let Some((sheet, range)) = jump {
+            app.run_or_alert("selection.set", json!({"sheet": sheet, "range": range}));
+            app.grid.ensure_visible = true;
+            *open = false;
+        }
+    }
+
+    ui.add_space(10.0);
+    ui.horizontal(|ui| {
+        if ui.add(egui::Button::new(RichText::new("Import Text/CSV…").color(t.on_accent)).fill(t.accent)).clicked() {
+            *open = false;
+            app.open_dialog("getData", json!({}));
+        }
+        if ui.button("Refresh All").clicked() {
+            app.run_or_alert("data.refreshAll", json!({}));
+            d.result = app.session.run("data.queriesConnections", json!({})).ok();
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui.button("Close").clicked() {
+                *open = false;
+            }
+        });
+    });
+}

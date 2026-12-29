@@ -9,7 +9,9 @@
 #>
 [CmdletBinding()]
 param(
+    [Alias('Binary')]
     [string]$BinaryPath = '',
+    [Alias('OutDir')]
     [string]$ScreenshotDir = ''
 )
 
