@@ -18,9 +18,16 @@ const TABS: &[&str] = &["File", "Home", "Insert", "Draw", "Page Layout", "Formul
 /// something observable" so the checked-in file stays byte-identical everywhere.
 const ENV_SENSITIVE: &[&str] = &["review.spelling"];
 
+/// Commands that the UI handles cleanly without an engine command (never probed against the engine).
+const UI_CLEAN_COMMANDS: &[&str] = &["options.highlightActiveRow"];
+
 /// Commands that the UI turns into a dialog when invoked menu-style with no params (the engine
 /// command itself errors without them). Never probed; their tests assert the dialog opens.
-const UI_DIALOG_COMMANDS: &[(&str, &str)] = &[("insert.recommendedCharts", "recommendedCharts")];
+const UI_DIALOG_COMMANDS: &[(&str, &str)] = &[
+    ("insert.recommendedCharts", "recommendedCharts"),
+    ("data.scenarioManager", "scenarioManager"),
+    ("data.dataTable", "dataTable"),
+];
 
 /// Format generated source through `rustfmt` so the checked-in file matches
 /// the emitter byte-for-byte.
@@ -71,6 +78,11 @@ fn probe_live_commands(calls: &[(String, String)]) -> Probe {
     use gridcraft_engine::Session;
     let mut map = Probe::new();
     for (id, params) in calls {
+        if UI_CLEAN_COMMANDS.contains(&id.as_str()) {
+            let key = if params.is_empty() || params == "{}" { id.clone() } else { format!("{id} {params}") };
+            map.insert(key, 1);
+            continue;
+        }
         if ENV_SENSITIVE.contains(&id.as_str()) || UI_DIALOG_COMMANDS.iter().any(|(c, _)| c == id) {
             continue;
         }

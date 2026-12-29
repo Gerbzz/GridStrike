@@ -176,6 +176,14 @@ impl SheetApp {
         {
             return self.auto_sum_in_editor(params);
         }
+        // Scenario Manager and Data Table opened menu-style (ribbon, keytip, command search)
+        // open their interactive dialogs; programmatic callers of `run` still call the engine directly.
+        if id == "data.scenarioManager" && params.get("sheet").is_none() {
+            return self.open_dialog("scenarioManager", json!({}));
+        }
+        if id == "data.dataTable" && params.get("range").is_none() {
+            return self.open_dialog("dataTable", json!({}));
+        }
         // Recommended Charts with no chart type named (ribbon button, keytip, command search) asks
         // which chart to insert; programmatic callers of `run` still get the first recommendation.
         if id == "insert.recommendedCharts" && params.get("type").is_none() {
@@ -233,7 +241,7 @@ impl SheetApp {
         if e.contains("is not available right now") {
             self.toast = Some((e, now_ms()));
         } else {
-            self.message = Some(("GridCraft".into(), clean_error(&e)));
+            self.message = Some(("GridStrike".into(), clean_error(&e)));
         }
     }
 
@@ -300,6 +308,10 @@ impl SheetApp {
                 self.ui.dark = p.get("on").and_then(Json::as_bool).unwrap_or(!current);
                 self.ui.system_theme = false;
                 Ok(json!({"on": self.ui.dark}))
+            }
+            "view.darkCanvas" => {
+                self.ui.dark_canvas = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.dark_canvas);
+                Ok(json!({"on": self.ui.dark_canvas}))
             }
             "view.theme" => {
                 match p.get("mode").and_then(Json::as_str) {
@@ -451,7 +463,7 @@ impl SheetApp {
         for req in self.session.take_ui_requests() {
             match req {
                 UiRequest::Dialog(name, params) => self.open_dialog(&name, params),
-                UiRequest::Message(m) => self.message = Some(("GridCraft".into(), m)),
+                UiRequest::Message(m) => self.message = Some(("GridStrike".into(), m)),
                 UiRequest::EditCell(text) => {
                     let text = text.map(|text| {
                         self.session

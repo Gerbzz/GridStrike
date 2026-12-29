@@ -308,10 +308,7 @@ fn keytip_hbd_() {
 fn keytip_hbe_() {
     let mut h = harness(blank());
     sequence(&mut h, "HBE", false);
-    assert!(h.state().dialog.is_none(), "HBE must not open a dialog");
-    assert!(h.state().message.is_none(), "HBE must not open a message box");
-    assert!(h.state().toast.is_none(), "HBE must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "HBE must not journal");
+    assert!(h.state().session.journal.iter().any(|(id, _)| id == "home.borders"), "HBE must journal home.borders");
 }
 
 #[test]
@@ -332,10 +329,7 @@ fn keytip_hbh_() {
 fn keytip_hbi_() {
     let mut h = harness(blank());
     sequence(&mut h, "HBI", false);
-    assert!(h.state().dialog.is_none(), "HBI must not open a dialog");
-    assert!(h.state().message.is_none(), "HBI must not open a message box");
-    assert!(h.state().toast.is_none(), "HBI must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "HBI must not journal");
+    assert!(h.state().dialog.is_some(), "HBI must open the formatCells dialog");
 }
 
 #[test]
@@ -419,10 +413,7 @@ fn keytip_hbw_() {
 fn keytip_hby_() {
     let mut h = harness(blank());
     sequence(&mut h, "HBY", false);
-    assert!(h.state().dialog.is_none(), "HBY must not open a dialog");
-    assert!(h.state().message.is_none(), "HBY must not open a message box");
-    assert!(h.state().toast.is_none(), "HBY must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "HBY must not journal");
+    assert!(h.state().dialog.is_some(), "HBY must open the formatCells dialog");
 }
 
 #[test]
@@ -535,10 +526,7 @@ fn keytip_hfdm_() {
 fn keytip_hfdo_() {
     let mut h = harness(blank());
     sequence(&mut h, "HFDO", false);
-    assert!(h.state().dialog.is_none(), "HFDO must not open a dialog");
-    assert!(h.state().message.is_none(), "HFDO must not open a message box");
-    assert!(h.state().toast.is_none(), "HFDO must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "HFDO must not journal");
+    assert!(h.state().message.is_none() && h.state().toast.is_none(), "HFDO must run arrange.selectionPane cleanly");
 }
 
 #[test]
@@ -582,16 +570,6 @@ fn keytip_hfi_() {
     let mut h = harness(blank());
     sequence(&mut h, "HFI", false);
     assert_eq!(h.state().keytips.prefix(), Some("HFI"), "HFI must stay armed waiting for more input");
-}
-
-#[test]
-fn keytip_hfia_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "HFIA", false);
-    assert!(h.state().dialog.is_none(), "HFIA must not open a dialog");
-    assert!(h.state().message.is_none(), "HFIA must not open a message box");
-    assert!(h.state().toast.is_none(), "HFIA must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "HFIA must not journal");
 }
 
 #[test]
@@ -1211,16 +1189,6 @@ fn keytip_ni2_() {
 }
 
 #[test]
-fn keytip_nj_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "NJ", false);
-    assert!(h.state().dialog.is_none(), "NJ must not open a dialog");
-    assert!(h.state().message.is_none(), "NJ must not open a message box");
-    assert!(h.state().toast.is_none(), "NJ must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "NJ must not journal");
-}
-
-#[test]
 fn keytip_nm1t_() {
     let mut h = harness(blank());
     sequence(&mut h, "NM1T", false);
@@ -1321,16 +1289,6 @@ fn keytip_nsb_() {
 }
 
 #[test]
-fn keytip_nsc_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "NSC", false);
-    assert!(h.state().dialog.is_none(), "NSC must not open a dialog");
-    assert!(h.state().message.is_none(), "NSC must not open a message box");
-    assert!(h.state().toast.is_none(), "NSC must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "NSC must not journal");
-}
-
-#[test]
 fn keytip_nsd_() {
     let mut h = harness(blank());
     sequence(&mut h, "NSD", false);
@@ -1366,16 +1324,6 @@ fn keytip_nsp_() {
         h.state().message.is_some() || h.state().toast.is_some(),
         "NSP must invoke insert.recommendedPivotTables and surface its missing-params error"
     );
-}
-
-#[test]
-fn keytip_nst_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "NST", false);
-    assert!(h.state().dialog.is_none(), "NST must not open a dialog");
-    assert!(h.state().message.is_none(), "NST must not open a message box");
-    assert!(h.state().toast.is_none(), "NST must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "NST must not journal");
 }
 
 #[test]
@@ -1648,10 +1596,7 @@ fn keytip_maa_() {
 fn keytip_map_() {
     let mut h = harness(blank());
     sequence(&mut h, "MAP", false);
-    assert!(h.state().dialog.is_none(), "MAP must not open a dialog");
-    assert!(h.state().message.is_none(), "MAP must not open a message box");
-    assert!(h.state().toast.is_none(), "MAP must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "MAP must not journal");
+    assert!(h.state().session.journal.iter().any(|(id, _)| id == "formulas.removeArrows"), "MAP must journal formulas.removeArrows");
 }
 
 #[test]
@@ -1957,30 +1902,10 @@ fn keytip_af1p_() {
 }
 
 #[test]
-fn keytip_afa_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AFA", false);
-    assert!(h.state().dialog.is_none(), "AFA must not open a dialog");
-    assert!(h.state().message.is_none(), "AFA must not open a message box");
-    assert!(h.state().toast.is_none(), "AFA must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AFA must not journal");
-}
-
-#[test]
 fn keytip_afc_() {
     let mut h = harness(blank());
     sequence(&mut h, "AFC", false);
     assert!(h.state().message.is_some() || h.state().toast.is_some(), "AFC must invoke data.forecastSheet and surface its missing-params error");
-}
-
-#[test]
-fn keytip_afe_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AFE", false);
-    assert!(h.state().dialog.is_none(), "AFE must not open a dialog");
-    assert!(h.state().message.is_none(), "AFE must not open a message box");
-    assert!(h.state().toast.is_none(), "AFE must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AFE must not journal");
 }
 
 #[test]
@@ -1991,33 +1916,10 @@ fn keytip_aff_() {
 }
 
 #[test]
-fn keytip_afo_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AFO", false);
-    assert!(h.state().dialog.is_none(), "AFO must not open a dialog");
-    assert!(h.state().message.is_none(), "AFO must not open a message box");
-    assert!(h.state().toast.is_none(), "AFO must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AFO must not journal");
-}
-
-#[test]
 fn keytip_aft_() {
     let mut h = harness(blank());
     sequence(&mut h, "AFT", false);
-    assert!(h.state().dialog.is_none(), "AFT must not open a dialog");
-    assert!(h.state().message.is_none(), "AFT must not open a message box");
-    assert!(h.state().toast.is_none(), "AFT must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AFT must not journal");
-}
-
-#[test]
-fn keytip_afw_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AFW", false);
-    assert!(h.state().dialog.is_none(), "AFW must not open a dialog");
-    assert!(h.state().message.is_none(), "AFW must not open a message box");
-    assert!(h.state().toast.is_none(), "AFW must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AFW must not journal");
+    assert!(h.state().session.journal.iter().any(|(id, _)| id == "data.getData"), "AFT must journal data.getData");
 }
 
 #[test]
@@ -2025,16 +1927,6 @@ fn keytip_ag_() {
     let mut h = harness(blank());
     sequence(&mut h, "AG", false);
     assert_eq!(h.state().keytips.prefix(), Some("AG"), "AG must stay armed waiting for more input");
-}
-
-#[test]
-fn keytip_aga_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AGA", false);
-    assert!(h.state().dialog.is_none(), "AGA must not open a dialog");
-    assert!(h.state().message.is_none(), "AGA must not open a message box");
-    assert!(h.state().toast.is_none(), "AGA must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AGA must not journal");
 }
 
 #[test]
@@ -2104,26 +1996,6 @@ fn keytip_apnc_() {
 }
 
 #[test]
-fn keytip_apnd_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APND", false);
-    assert!(h.state().dialog.is_none(), "APND must not open a dialog");
-    assert!(h.state().message.is_none(), "APND must not open a message box");
-    assert!(h.state().toast.is_none(), "APND must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APND must not journal");
-}
-
-#[test]
-fn keytip_apne_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APNE", false);
-    assert!(h.state().dialog.is_none(), "APNE must not open a dialog");
-    assert!(h.state().message.is_none(), "APNE must not open a message box");
-    assert!(h.state().toast.is_none(), "APNE must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APNE must not journal");
-}
-
-#[test]
 fn keytip_apng_() {
     let mut h = harness(blank());
     sequence(&mut h, "APNG", false);
@@ -2131,53 +2003,10 @@ fn keytip_apng_() {
 }
 
 #[test]
-fn keytip_apnh_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APNH", false);
-    assert!(h.state().dialog.is_none(), "APNH must not open a dialog");
-    assert!(h.state().message.is_none(), "APNH must not open a message box");
-    assert!(h.state().toast.is_none(), "APNH must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APNH must not journal");
-}
-
-#[test]
-fn keytip_apnl_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APNL", false);
-    assert!(h.state().dialog.is_none(), "APNL must not open a dialog");
-    assert!(h.state().message.is_none(), "APNL must not open a message box");
-    assert!(h.state().toast.is_none(), "APNL must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APNL must not journal");
-}
-
-#[test]
-fn keytip_apns_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APNS", false);
-    assert!(h.state().dialog.is_none(), "APNS must not open a dialog");
-    assert!(h.state().message.is_none(), "APNS must not open a message box");
-    assert!(h.state().toast.is_none(), "APNS must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APNS must not journal");
-}
-
-#[test]
 fn keytip_apnt_() {
     let mut h = harness(blank());
     sequence(&mut h, "APNT", false);
-    assert!(h.state().dialog.is_none(), "APNT must not open a dialog");
-    assert!(h.state().message.is_none(), "APNT must not open a message box");
-    assert!(h.state().toast.is_none(), "APNT must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APNT must not journal");
-}
-
-#[test]
-fn keytip_apr_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APR", false);
-    assert!(h.state().dialog.is_none(), "APR must not open a dialog");
-    assert!(h.state().message.is_none(), "APR must not open a message box");
-    assert!(h.state().toast.is_none(), "APR must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APR must not journal");
+    assert!(h.state().session.journal.iter().any(|(id, _)| id == "data.getData"), "APNT must journal data.getData");
 }
 
 #[test]
@@ -2185,16 +2014,6 @@ fn keytip_aps_() {
     let mut h = harness(blank());
     sequence(&mut h, "APS", false);
     assert!(h.state().message.is_none() && h.state().toast.is_none(), "APS must run data.queriesConnections cleanly");
-}
-
-#[test]
-fn keytip_apt_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "APT", false);
-    assert!(h.state().dialog.is_none(), "APT must not open a dialog");
-    assert!(h.state().message.is_none(), "APT must not open a message box");
-    assert!(h.state().toast.is_none(), "APT must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "APT must not journal");
 }
 
 #[test]
@@ -2219,40 +2038,10 @@ fn keytip_ara_() {
 }
 
 #[test]
-fn keytip_arc_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "ARC", false);
-    assert!(h.state().dialog.is_none(), "ARC must not open a dialog");
-    assert!(h.state().message.is_none(), "ARC must not open a message box");
-    assert!(h.state().toast.is_none(), "ARC must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "ARC must not journal");
-}
-
-#[test]
-fn keytip_aro_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "ARO", false);
-    assert!(h.state().dialog.is_none(), "ARO must not open a dialog");
-    assert!(h.state().message.is_none(), "ARO must not open a message box");
-    assert!(h.state().toast.is_none(), "ARO must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "ARO must not journal");
-}
-
-#[test]
 fn keytip_arr_() {
     let mut h = harness(blank());
     sequence(&mut h, "ARR", false);
     assert!(h.state().message.is_some() || h.state().toast.is_some(), "ARR must invoke pivot.refresh and surface its missing-params error");
-}
-
-#[test]
-fn keytip_ars_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "ARS", false);
-    assert!(h.state().dialog.is_none(), "ARS must not open a dialog");
-    assert!(h.state().message.is_none(), "ARS must not open a message box");
-    assert!(h.state().toast.is_none(), "ARS must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "ARS must not journal");
 }
 
 #[test]
@@ -2291,16 +2080,6 @@ fn keytip_au_() {
 }
 
 #[test]
-fn keytip_auc_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AUC", false);
-    assert!(h.state().dialog.is_none(), "AUC must not open a dialog");
-    assert!(h.state().message.is_none(), "AUC must not open a message box");
-    assert!(h.state().toast.is_none(), "AUC must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AUC must not journal");
-}
-
-#[test]
 fn keytip_auu_() {
     let mut h = harness(blank());
     sequence(&mut h, "AUU", false);
@@ -2319,16 +2098,6 @@ fn keytip_avi_() {
     let mut h = harness(blank());
     sequence(&mut h, "AVI", false);
     assert!(h.state().session.journal.iter().any(|(id, _)| id == "data.circleInvalid"), "AVI must journal data.circleInvalid");
-}
-
-#[test]
-fn keytip_avr_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AVR", false);
-    assert!(h.state().dialog.is_none(), "AVR must not open a dialog");
-    assert!(h.state().message.is_none(), "AVR must not open a message box");
-    assert!(h.state().toast.is_none(), "AVR must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AVR must not journal");
 }
 
 #[test]
@@ -2356,24 +2125,14 @@ fn keytip_awg_() {
 fn keytip_aws_() {
     let mut h = harness(blank());
     sequence(&mut h, "AWS", false);
-    assert!(h.state().message.is_none() && h.state().toast.is_none(), "AWS must run data.scenarioManager cleanly");
+    assert!(h.state().dialog.is_some(), "AWS must open the scenarioManager dialog");
 }
 
 #[test]
 fn keytip_awt_() {
     let mut h = harness(blank());
     sequence(&mut h, "AWT", false);
-    assert!(h.state().message.is_some() || h.state().toast.is_some(), "AWT must invoke data.dataTable and surface its missing-params error");
-}
-
-#[test]
-fn keytip_ax_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "AX", false);
-    assert!(h.state().dialog.is_none(), "AX must not open a dialog");
-    assert!(h.state().message.is_none(), "AX must not open a message box");
-    assert!(h.state().toast.is_none(), "AX must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "AX must not journal");
+    assert!(h.state().dialog.is_some(), "AWT must open the dataTable dialog");
 }
 
 #[test]
@@ -2412,26 +2171,6 @@ fn keytip_rd_() {
 }
 
 #[test]
-fn keytip_rg_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "RG", false);
-    assert!(h.state().dialog.is_none(), "RG must not open a dialog");
-    assert!(h.state().message.is_none(), "RG must not open a message box");
-    assert!(h.state().toast.is_none(), "RG must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "RG must not journal");
-}
-
-#[test]
-fn keytip_rl_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "RL", false);
-    assert!(h.state().dialog.is_none(), "RL must not open a dialog");
-    assert!(h.state().message.is_none(), "RL must not open a message box");
-    assert!(h.state().toast.is_none(), "RL must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "RL must not journal");
-}
-
-#[test]
 fn keytip_rn_() {
     let mut h = harness(blank());
     sequence(&mut h, "RN", false);
@@ -2457,16 +2196,6 @@ fn keytip_rpw_() {
     let mut h = harness(blank());
     sequence(&mut h, "RPW", false);
     assert!(h.state().session.journal.iter().any(|(id, _)| id == "review.protectWorkbook"), "RPW must journal review.protectWorkbook");
-}
-
-#[test]
-fn keytip_rrs_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "RRS", false);
-    assert!(h.state().dialog.is_none(), "RRS must not open a dialog");
-    assert!(h.state().message.is_none(), "RRS must not open a message box");
-    assert!(h.state().toast.is_none(), "RRS must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "RRS must not journal");
 }
 
 #[test]
@@ -2625,16 +2354,6 @@ fn keytip_ws_() {
 }
 
 #[test]
-fn keytip_wt_() {
-    let mut h = harness(blank());
-    sequence(&mut h, "WT", false);
-    assert!(h.state().dialog.is_none(), "WT must not open a dialog");
-    assert!(h.state().message.is_none(), "WT must not open a message box");
-    assert!(h.state().toast.is_none(), "WT must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "WT must not journal");
-}
-
-#[test]
 fn keytip_wu_() {
     let mut h = harness(blank());
     sequence(&mut h, "WU", false);
@@ -2645,10 +2364,7 @@ fn keytip_wu_() {
 fn keytip_wvc_() {
     let mut h = harness(blank());
     sequence(&mut h, "WVC", false);
-    assert!(h.state().dialog.is_none(), "WVC must not open a dialog");
-    assert!(h.state().message.is_none(), "WVC must not open a message box");
-    assert!(h.state().toast.is_none(), "WVC must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "WVC must not journal");
+    assert!(h.state().message.is_none() && h.state().toast.is_none(), "WVC must run options.highlightActiveRow cleanly");
 }
 
 #[test]
@@ -2670,10 +2386,7 @@ fn keytip_wvh_() {
 fn keytip_wvn_() {
     let mut h = harness(blank());
     sequence(&mut h, "WVN", false);
-    assert!(h.state().dialog.is_none(), "WVN must not open a dialog");
-    assert!(h.state().message.is_none(), "WVN must not open a message box");
-    assert!(h.state().toast.is_none(), "WVN must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "WVN must not journal");
+    assert!(h.state().message.is_none() && h.state().toast.is_none(), "WVN must run arrange.selectionPane cleanly");
 }
 
 #[test]
@@ -3025,7 +2738,7 @@ fn keytip_dl_() {
 fn keytip_dt_() {
     let mut h = harness(blank());
     sequence(&mut h, "DT", false);
-    assert!(h.state().message.is_some() || h.state().toast.is_some(), "DT must invoke data.dataTable and surface its missing-params error");
+    assert!(h.state().dialog.is_some(), "DT must open the dataTable dialog");
 }
 
 #[test]
@@ -3088,15 +2801,12 @@ fn keytip_fu_() {
 fn keytip_q_() {
     let mut h = harness(blank());
     sequence(&mut h, "Q", false);
-    assert!(h.state().dialog.is_none(), "Q must not open a dialog");
-    assert!(h.state().message.is_none(), "Q must not open a message box");
-    assert!(h.state().toast.is_none(), "Q must not raise a toast");
-    assert!(h.state().session.journal.is_empty(), "Q must not journal");
+    assert!(h.state().dialog.is_some(), "Q must open the commandSearch dialog");
 }
 
 #[test]
 fn generated_test_count_matches_the_table() {
-    const EXPECTED: usize = 414;
+    const EXPECTED: usize = 388;
     assert_eq!(gridcraft_ui_egui::keytips::keytip_table::SEQUENCES.len(), EXPECTED);
 }
 

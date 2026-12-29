@@ -181,7 +181,7 @@ fn tree() -> Vec<(&'static str, Vec<Entry>)> {
         (
             "Help",
             vec![
-                ("Check for Updates…", "app.checkForUpdates", None),
+                ("Keyboard Shortcuts…", "dialog:shortcuts", None),
                 ("Agent Control (MCP)…", "dialog:agents", None),
                 ("Contributors…", "dialog:about:Contributors", None),
                 ("GridStrike on GitHub", "url:https://github.com/Gerbzz/GridStrike", None),
@@ -403,13 +403,11 @@ mod tests {
     }
 
     #[test]
-    fn help_menu_checks_for_updates_through_the_registered_command() {
+    fn help_menu_opens_keyboard_shortcuts_dialog() {
         let tree = super::tree();
         let (_, help) = tree.iter().find(|(title, _)| *title == "Help").expect("Help menu");
-        let item = help.iter().find(|e| e.0 == "Check for Updates…").expect("Check for Updates… in the Help menu");
-        assert_eq!(item.1, "app.checkForUpdates");
-        let mut app = super::SheetApp::new(gridcraft_engine::Session::new(), Default::default());
-        assert!(app.run(item.1, serde_json::json!({})).is_ok());
+        let item = help.iter().find(|e| e.0 == "Keyboard Shortcuts…").expect("Keyboard Shortcuts… in the Help menu");
+        assert_eq!(item.1, "dialog:shortcuts");
     }
 
     #[test]

@@ -20,8 +20,11 @@ fn main() {
     let mut cmds: Vec<String> = vec![];
     let mut tab = None;
     let mut dark = false;
+    let mut dark_canvas = true;
+    let mut window_controls = cfg!(target_os = "windows");
     let mut pane: Option<String> = None;
     let mut chart: Option<u32> = None;
+    let mut scroll_x: f32 = 0.0;
     let mut dialog: Option<String> = None;
     let mut language: Option<String> = None;
     let mut hf_edit: Option<String> = None;
@@ -60,6 +63,9 @@ fn main() {
                 tab = args.get(i).cloned();
             }
             "--dark" => dark = true,
+            "--light-canvas" => dark_canvas = false,
+            "--no-window-controls" => window_controls = false,
+            "--window-controls" => window_controls = true,
             "--pane" => {
                 i += 1;
                 pane = args.get(i).cloned();
@@ -68,6 +74,10 @@ fn main() {
             "--object" | "--chart" => {
                 i += 1;
                 chart = args.get(i).and_then(|s| s.parse().ok());
+            }
+            "--scroll-x" => {
+                i += 1;
+                scroll_x = args.get(i).and_then(|s| s.parse().ok()).unwrap_or(0.0);
             }
             "--dialog" => {
                 i += 1;
@@ -120,16 +130,29 @@ fn main() {
             {
                 let mut app = SheetApp::new(session, Default::default());
                 app.ui.dark = dark;
+                app.ui.dark_canvas = dark_canvas;
+                app.window_controls = window_controls;
                 if let Some(code) = &language
                     && let Some(l) = gridcraft_ui_egui::i18n::Language::parse(code)
                 {
                     app.ui.language = l;
                 }
+                app.grid.pane = pane;
+                app.select_object_id(chart);
+                if app.selected_object.is_none()
+                    && let Some(idx) = chart
+                    && let Some(c) = app.session.active().and_then(|d| d.wb.active()).and_then(|sh| sh.charts.get(idx.saturating_sub(1) as usize).or_else(|| sh.charts.first()))
+                {
+                    app.selected_object = Some(gridcraft_engine::model::ObjRef { kind: gridcraft_engine::model::ObjKind::Chart, id: c.id });
+                }
+                if scroll_x > 0.0
+                    && let Some(v) = app.view_mut()
+                {
+                    v.scroll.x = scroll_x;
+                }
                 if let Some(t) = tab {
                     app.ui.ribbon_tab = t;
                 }
-                app.grid.pane = pane;
-                app.select_object_id(chart);
                 if let Some(d) = &dialog {
                     let (name, p) =
                         d.split_once('=').map(|(a, b)| (a, serde_json::from_str(b).unwrap_or(json!({})))).unwrap_or((d.as_str(), json!({})));

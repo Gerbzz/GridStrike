@@ -54,7 +54,7 @@ impl Agents {
             save,
             channel: None,
             roots: AutomationRoots::none(),
-            default_folder: craft_control::agents::default_folder("GridCraft"),
+            default_folder: craft_control::agents::default_folder("GridStrike"),
         }
     }
 

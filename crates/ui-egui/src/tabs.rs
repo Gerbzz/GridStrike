@@ -263,6 +263,17 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                 Some(share) => (bar_width * share - NEW_SHEET_WIDTH).max(0.0),
                 None => (bar_width * 0.6).max(100.0),
             };
+            // Pre-measure the visible tabs so the strip hugs its tabs on frame 1 instead of
+            // reserving 60% of the bar as dead space before the New sheet (+) button.
+            let natural_tabs_w: f32 = sheets
+                .iter()
+                .map(|(_, name, _, active)| {
+                    let font = if *active { theme::ui_bold(13.0) } else { theme::ui_font(13.0) };
+                    let tw = ui.painter().layout_no_wrap(name.clone(), font, t.text).size().x;
+                    (tw + 32.0).max(72.0)
+                })
+                .sum();
+            let alloc_tabs_w = natural_tabs_w.min(tabs_width);
             // Reveal the selected sheet after navigation or layout changes, but
             // allow browsing other tabs without snapping back on every frame.
             let reveal_key = egui::Id::unique((d.uid, d.wb.active_sheet(), &sheets, tabs_width.to_bits()));
@@ -276,7 +287,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                 changed | data.remove_temp::<bool>(request_id).unwrap_or(false)
             });
             if view.show_sheet_tabs {
-                ui.allocate_ui_with_layout(vec2(tabs_width, 30.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.allocate_ui_with_layout(vec2(alloc_tabs_w, 30.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     // Translate vertical wheel movement into horizontal
                     // worksheet-tab scrolling.
                     let wheel_scroll = if ui.rect_contains_pointer(ui.max_rect()) {
@@ -413,9 +424,6 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                         {
                                             app.open_dialog("protectSheet", json!({}));
                                         }
-                                        if ui.button(app.ui.language.tr("Select All Sheets")).clicked() {
-                                            ui.close();
-                                        }
                                     });
                                 }
                             });
@@ -487,7 +495,13 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                     gridcraft_engine::Mode::Edit => "Edit",
                     gridcraft_engine::Mode::Point => "Point",
                 };
-                text(ui, egui::RichText::new(app.ui.language.tr(mode)).font(theme::ui_font(12.5)).color(t.text_dim));
+                egui::Frame::NONE
+                    .fill(t.accent_soft)
+                    .corner_radius(3.0)
+                    .inner_margin(egui::Margin::symmetric(6, 1))
+                    .show(ui, |ui| {
+                        text(ui, egui::RichText::new(app.ui.language.tr(mode)).font(theme::ui_bold(11.5)).color(t.text));
+                    });
                 // F8 / Shift+F8 selection mode.
                 if let Some(label) = app.grid.selection_mode.status_text() {
                     ui.add_space(12.0);
@@ -561,8 +575,13 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         } else if resp.hovered() {
                             ui.painter().rect_filled(r, 3.0, t.hover);
                         }
-                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, t.text_dim);
-                        if resp.on_hover_text(tip).clicked() {
+                        if resp.has_focus() {
+                            ui.painter().rect_stroke(r.shrink(0.5), 3.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+                        }
+                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, if cur == mode { t.accent } else { t.text_dim });
+                        let label = app.ui.language.tr(tip);
+                        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, cur == mode, label));
+                        if resp.on_hover_text(label).clicked() {
                             app.run_or_alert(cmd, json!({}));
                         }
                     }

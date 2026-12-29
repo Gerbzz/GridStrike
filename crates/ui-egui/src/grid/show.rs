@@ -299,7 +299,7 @@ fn selection_outline(
         view: geo.cells,
         now,
         frame_nr: ui.ctx().cumulative_frame_nr(),
-        animate: app.ui.animations && ui.ctx().global_style().animation_time > 0.0 && !app.shots.in_flight() && !pointer_selecting,
+        animate: crate::motion_enabled(ui.ctx(), app.ui.animations) && !app.shots.in_flight() && !pointer_selecting,
     });
     if app.grid.glide.is_gliding() {
         ui.ctx().request_repaint();
@@ -994,6 +994,7 @@ mod trace_arrow_tests {
         let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 800.0));
         let geo = Geo::new(sh, screen, scroll);
         let ctx = egui::Context::default();
+        ctx.set_theme(egui::ThemePreference::Light);
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |ui| {
             let p = ui.painter().clone();
             paint_overlays(OverlayInput { app, ui, painter: &p, geo: &geo, workbook: &wb, sheet_index: si, sheet: sh, selection: &sel });

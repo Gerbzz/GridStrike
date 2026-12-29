@@ -1149,7 +1149,7 @@ fn saving_asks_before_it_drops_a_print_exclusion() {
     // The other format keeps the mark and becomes the workbook's file.
     h.state_mut().run_or_alert("file.save", serde_json::json!({}));
     h.run_steps(3);
-    click(&mut h, "Save as GridCraft Workbook…");
+    click(&mut h, "Save as GridStrike Workbook…");
     assert_eq!(dialog(&h), None);
     let d = h.state().session.active().unwrap();
     assert!(!d.is_dirty() && d.path.as_deref() == Some(kept.as_str()));
@@ -1357,7 +1357,7 @@ fn closing_goes_on_after_a_second_save_loss_question() {
     let mut h = marked_after_saving(Services { pick_save: Some(Box::new(move |_| Some(target.clone()))), ..Default::default() }, &at("Book.xlsx"));
     request_window_close(&mut h);
     click_commands(&mut h, "Save");
-    let sent = click_commands(&mut h, "Save as GridCraft Workbook…");
+    let sent = click_commands(&mut h, "Save as GridStrike Workbook…");
     assert!(!sent.contains(&egui::ViewportCommand::Close), "an .xlsx was picked: asked again");
     assert_eq!(dialog(&h).as_deref(), Some("saveLoss"));
     let sent = click_commands(&mut h, "Save Anyway");
@@ -1391,7 +1391,7 @@ fn a_download_asks_before_it_drops_a_print_exclusion() {
     let sink = got.clone();
     let mut h = harness(Services { download: Some(Box::new(move |name, _| sink.lock().unwrap().push(name.to_string()))), ..Default::default() });
     h.state_mut().run("pageLayout.pageSetup", serde_json::json!({"excluded": true})).unwrap();
-    for (answer, kind) in [("Cancel", None), ("Save as GridCraft Workbook…", Some(".json")), ("Save Anyway", Some(".xlsx"))] {
+    for (answer, kind) in [("Cancel", None), ("Save as GridStrike Workbook…", Some(".json")), ("Save Anyway", Some(".xlsx"))] {
         h.state_mut().run_or_alert("file.save", serde_json::json!({}));
         h.run_steps(3);
         assert_eq!(dialog(&h).as_deref(), Some("saveLoss"));

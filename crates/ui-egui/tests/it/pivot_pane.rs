@@ -57,7 +57,7 @@ fn field_button_fill(shapes: &[Shape], label: &str) -> Color32 {
 fn pivot_field_button_surfaces_follow_the_active_theme() {
     for (dark, expected) in [(false, theme::Tokens::light().ribbon), (true, theme::Tokens::dark().ribbon)] {
         let shapes = render_pivot_field_buttons(dark);
-        assert_eq!(field_button_fill(&shapes, "Region ▾"), expected, "dark mode: {dark}");
+        assert_eq!(field_button_fill(&shapes, "Region"), expected, "dark mode: {dark}");
     }
 }
 

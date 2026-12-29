@@ -79,7 +79,7 @@ impl SheetApp {
     /// The text From Clipboard imports, or why there is none.
     pub(crate) fn clipboard_text_to_import(&mut self) -> Result<String, String> {
         if self.services.paste_text.is_none() {
-            return Err("GridCraft can't read the clipboard here. Paste the text into a cell, then use Text to Columns.".into());
+            return Err("GridStrike can't read the clipboard here. Paste the text into a cell, then use Text to Columns.".into());
         }
         self.system_clipboard_text().filter(|t| !t.trim().is_empty()).ok_or_else(|| "There's no text on the clipboard to import.".into())
     }

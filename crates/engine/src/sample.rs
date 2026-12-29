@@ -87,8 +87,8 @@ fn sales(s: &mut Session) -> bool {
     ok &= run(s, "home.conditionalFormat", json!({"range": "H5:H10", "rule": {"type": "iconSet", "set": "3Arrows"}}));
     ok &= run(s, "home.columnWidth", json!({"cols": "A:A", "width": 20}));
     ok &= run(s, "home.columnWidth", json!({"cols": "B:B", "width": 132}));
-    ok &= run(s, "home.columnWidth", json!({"cols": "C:G", "width": 84}));
-    ok &= run(s, "home.columnWidth", json!({"cols": "H:I", "width": 76}));
+    ok &= run(s, "home.columnWidth", json!({"cols": "C:F", "width": 84}));
+    ok &= run(s, "home.columnWidth", json!({"cols": "G:I", "width": 98}));
     ok &= run(s, "selection.set", json!({"range": "B4:F10"}));
     ok &= run(s, "insert.chart", json!({"type": "column", "title": "Revenue by Region", "at": "K3", "width": 460, "height": 270}));
     ok &= run(s, "selection.set", json!({"range": "B4:B10"}));
@@ -199,7 +199,9 @@ fn grades(s: &mut Session) -> bool {
     }
     ok &= run(s, "home.numberFormat", json!({"range": "F2:F9", "code": "0.0"}));
     ok &= run(s, "insert.table", json!({"range": "A1:G9", "style": "TableStyleLight9", "name": "Grades"}));
-    ok &= run(s, "home.columnWidth", json!({"cols": "A:A", "width": 120}));
+    ok &= run(s, "home.columnWidth", json!({"cols": "A:A", "width": 132}));
+    ok &= run(s, "home.columnWidth", json!({"cols": "B:F", "width": 92}));
+    ok &= run(s, "home.columnWidth", json!({"cols": "G:G", "width": 84}));
     ok &= run(
         s,
         "home.conditionalFormat",

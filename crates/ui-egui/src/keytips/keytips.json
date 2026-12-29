@@ -243,10 +243,12 @@
   {
    "seq": "HBE",
    "kind": "command",
-   "target": "home.eraseBorder",
-   "pending": true,
+   "target": "home.borders",
    "excel": "Erase Border",
-   "note": "pending: Excel arms an eraser pen; GridCraft has no border pen mode yet"
+   "note": "Clears borders on selection",
+   "params": {
+    "preset": "none"
+   }
   },
   {
    "seq": "HBG",
@@ -267,11 +269,13 @@
   },
   {
    "seq": "HBI",
-   "kind": "command",
-   "target": "home.borderLineColor",
-   "pending": true,
+   "kind": "dialog",
+   "target": "formatCells",
    "excel": "Line Color",
-   "note": "pending: Line Color submenu"
+   "note": "Opens Format Cells Border tab for line color",
+   "params": {
+    "tab": "Border"
+   }
   },
   {
    "seq": "HBJ",
@@ -382,11 +386,13 @@
   },
   {
    "seq": "HBY",
-   "kind": "command",
-   "target": "home.borderLineStyle",
-   "pending": true,
+   "kind": "dialog",
+   "target": "formatCells",
    "excel": "Line Style",
-   "note": "pending: Line Style submenu"
+   "note": "Opens Format Cells Border tab for line style",
+   "params": {
+    "tab": "Border"
+   }
   },
   {
    "seq": "HC",
@@ -496,10 +502,9 @@
   {
    "seq": "HFDO",
    "kind": "command",
-   "target": "home.selectObjects",
-   "pending": true,
+   "target": "arrange.selectionPane",
    "excel": "Select Objects",
-   "note": "Select Objects; reserved until the command lands"
+   "note": "Opens Selection Pane to select objects"
   },
   {
    "seq": "HFDP",
@@ -541,14 +546,6 @@
    "kind": "continue",
    "excel": "Fill",
    "note": "group level: containment(Fill Up)"
-  },
-  {
-   "seq": "HFIA",
-   "kind": "command",
-   "target": "home.fillAcrossWorksheets",
-   "pending": true,
-   "excel": "Fill Across Worksheets",
-   "note": "Fill Across Worksheets; reserved until the command lands"
   },
   {
    "seq": "HFID",
@@ -1148,14 +1145,6 @@
    "note": ""
   },
   {
-   "seq": "NJ",
-   "kind": "command",
-   "target": "insert.object",
-   "pending": true,
-   "excel": "Object",
-   "note": "insert.object missing; reserved until the command lands"
-  },
-  {
    "seq": "NM1T",
    "kind": "command",
    "target": "insert.picture",
@@ -1246,14 +1235,6 @@
    "note": ""
   },
   {
-   "seq": "NSC",
-   "kind": "command",
-   "target": "insert.screenshot",
-   "pending": true,
-   "excel": "Screenshot Menu",
-   "note": "Screenshot; reserved until the command lands"
-  },
-  {
    "seq": "NSD",
    "kind": "command",
    "target": "insert.chart",
@@ -1288,14 +1269,6 @@
    "target": "insert.recommendedPivotTables",
    "excel": "Recommended PivotTables",
    "note": ""
-  },
-  {
-   "seq": "NST",
-   "kind": "command",
-   "target": "insert.timeline",
-   "pending": true,
-   "excel": "Timeline",
-   "note": "insert.timeline missing (gap #8); reserved until the command lands"
   },
   {
    "seq": "NSZ",
@@ -1558,10 +1531,9 @@
   {
    "seq": "MAP",
    "kind": "command",
-   "target": "formulas.removePrecedentArrows",
-   "pending": true,
+   "target": "formulas.removeArrows",
    "excel": "Remove Precedent Arrows",
-   "note": "Remove Precedent Arrows; reserved until the command lands"
+   "note": "Removes trace arrows on active sheet"
   },
   {
    "seq": "MB",
@@ -1849,28 +1821,12 @@
    "excel": "Picture from File (source TBD)"
   },
   {
-   "seq": "AFA",
-   "kind": "command",
-   "target": "data.fromAccess",
-   "pending": true,
-   "excel": "Get External Data: From Access",
-   "note": "gap #12 Get & Transform; reserved until the command lands"
-  },
-  {
    "seq": "AFC",
    "kind": "command",
    "target": "data.forecastSheet",
    "pending": false,
    "excel": "Forecast Sheet",
    "note": "IN FLIGHT: vangel76 PR #325; reserved until the command lands"
-  },
-  {
-   "seq": "AFE",
-   "kind": "command",
-   "target": "data.analyzeData",
-   "pending": true,
-   "excel": "Analyze Data",
-   "note": "AI feature GAP; reserved until the command lands"
   },
   {
    "seq": "AFF",
@@ -1880,42 +1836,17 @@
    "note": ""
   },
   {
-   "seq": "AFO",
-   "kind": "command",
-   "target": "data.fromOtherSources",
-   "pending": true,
-   "excel": "Get External Data: From Other Sources",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
    "seq": "AFT",
    "kind": "command",
-   "target": "data.fromText",
-   "pending": true,
+   "target": "data.getData",
    "excel": "Get External Data: From Text",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "AFW",
-   "kind": "command",
-   "target": "data.fromWeb",
-   "pending": true,
-   "excel": "Get External Data: From Web",
-   "note": "reserved until the command lands"
+   "note": "Imports text or CSV data"
   },
   {
    "seq": "AG",
    "kind": "continue",
    "excel": "Group Menu",
    "note": "group level: containment(Group)"
-  },
-  {
-   "seq": "AGA",
-   "kind": "command",
-   "target": "data.autoOutline",
-   "pending": true,
-   "excel": "Auto Outline",
-   "note": "Auto Outline; reserved until the command lands"
   },
   {
    "seq": "AGG",
@@ -1980,22 +1911,6 @@
    "note": "From Clipboard… item GridCraft adds to the Get Data menu (Excel's has none); C is free under APN"
   },
   {
-   "seq": "APND",
-   "kind": "command",
-   "target": "data.fromDatabase",
-   "pending": true,
-   "excel": "From Database (Microsoft Query)",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "APNE",
-   "kind": "command",
-   "target": "data.powerQueryEditor",
-   "pending": true,
-   "excel": "Launch Power Query Editor",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
    "seq": "APNG",
    "kind": "command",
    "target": "data.getData",
@@ -2003,44 +1918,11 @@
    "note": "containment(Get Data)"
   },
   {
-   "seq": "APNH",
-   "kind": "command",
-   "target": "data.fromHtml",
-   "pending": true,
-   "excel": "From HTML",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "APNL",
-   "kind": "command",
-   "target": "data.fromSqlServer",
-   "pending": true,
-   "excel": "From SQL Server ODBC",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "APNS",
-   "kind": "command",
-   "target": "data.dataSourceSettings",
-   "pending": true,
-   "excel": "Data Source Settings",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
    "seq": "APNT",
    "kind": "command",
-   "target": "data.fromTextLegacy",
-   "pending": true,
+   "target": "data.getData",
    "excel": "From Text (Legacy)",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "APR",
-   "kind": "command",
-   "target": "data.recentSources",
-   "pending": true,
-   "excel": "Recent Sources",
-   "note": "gap #12; reserved until the command lands"
+   "note": "Imports text or CSV data"
   },
   {
    "seq": "APS",
@@ -2048,14 +1930,6 @@
    "target": "data.queriesConnections",
    "excel": "Show Queries",
    "note": ""
-  },
-  {
-   "seq": "APT",
-   "kind": "command",
-   "target": "data.fromTable",
-   "pending": true,
-   "excel": "From Table (query)",
-   "note": "gap #12; reserved until the command lands"
   },
   {
    "seq": "AQ",
@@ -2077,35 +1951,11 @@
    "note": ""
   },
   {
-   "seq": "ARC",
-   "kind": "command",
-   "target": "data.cancelRefresh",
-   "pending": true,
-   "excel": "Cancel Refresh",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
-   "seq": "ARO",
-   "kind": "command",
-   "target": "data.connectionProperties",
-   "pending": true,
-   "excel": "Connection Properties",
-   "note": "gap #12; reserved until the command lands"
-  },
-  {
    "seq": "ARR",
    "kind": "command",
    "target": "pivot.refresh",
    "excel": "Refresh",
    "note": ""
-  },
-  {
-   "seq": "ARS",
-   "kind": "command",
-   "target": "data.refreshStatus",
-   "pending": true,
-   "excel": "Refresh Status",
-   "note": "gap #12; reserved until the command lands"
   },
   {
    "seq": "ASA",
@@ -2142,14 +1992,6 @@
    "note": "group level: containment(Ungroup)"
   },
   {
-   "seq": "AUC",
-   "kind": "command",
-   "target": "data.clearOutline",
-   "pending": true,
-   "excel": "Clear Outline",
-   "note": "feature gap; reserved until the command lands"
-  },
-  {
    "seq": "AUU",
    "kind": "command",
    "target": "data.ungroup",
@@ -2168,14 +2010,6 @@
    "target": "data.circleInvalid",
    "excel": "Circle Invalid Data",
    "note": ""
-  },
-  {
-   "seq": "AVR",
-   "kind": "command",
-   "target": "data.clearValidationCircles",
-   "pending": true,
-   "excel": "Clear Validation Circles",
-   "note": "reserved until the command lands"
   },
   {
    "seq": "AVV",
@@ -2198,25 +2032,17 @@
   },
   {
    "seq": "AWS",
-   "kind": "command",
-   "target": "data.scenarioManager",
+   "kind": "dialog",
+   "target": "scenarioManager",
    "excel": "Scenario Manager",
-   "note": ""
+   "note": "Opens Scenario Manager dialog"
   },
   {
    "seq": "AWT",
-   "kind": "command",
-   "target": "data.dataTable",
+   "kind": "dialog",
+   "target": "dataTable",
    "excel": "Data Table",
-   "note": ""
-  },
-  {
-   "seq": "AX",
-   "kind": "command",
-   "target": "data.existingConnections",
-   "pending": true,
-   "excel": "Existing Connections",
-   "note": "gap #12; reserved until the command lands"
+   "note": "Opens Data Table dialog"
   },
   {
    "seq": "AY",
@@ -2255,22 +2081,6 @@
    "note": ""
   },
   {
-   "seq": "RG",
-   "kind": "command",
-   "target": "review.showChanges",
-   "pending": true,
-   "excel": "Track Changes",
-   "note": "reserved until the command lands"
-  },
-  {
-   "seq": "RL",
-   "kind": "command",
-   "target": "review.translate",
-   "pending": true,
-   "excel": "Translate",
-   "note": "feature gap; reserved until the command lands"
-  },
-  {
    "seq": "RN",
    "kind": "command",
    "target": "review.nextComment",
@@ -2297,14 +2107,6 @@
    "target": "review.protectWorkbook",
    "excel": "Protect Workbook",
    "note": ""
-  },
-  {
-   "seq": "RRS",
-   "kind": "command",
-   "target": "review.smartLookup",
-   "pending": true,
-   "excel": "Smart Lookup",
-   "note": "feature gap; reserved until the command lands"
   },
   {
    "seq": "RS",
@@ -2460,14 +2262,6 @@
    "note": ""
   },
   {
-   "seq": "WT",
-   "kind": "command",
-   "target": "view.resetWindowPosition",
-   "pending": true,
-   "excel": "Reset Window Position",
-   "note": "reserved until the command lands"
-  },
-  {
    "seq": "WU",
    "kind": "command",
    "target": "view.unhideWindow",
@@ -2477,10 +2271,9 @@
   {
    "seq": "WVC",
    "kind": "command",
-   "target": "view.focusCell",
-   "pending": true,
+   "target": "options.highlightActiveRow",
    "excel": "Focus Cell Menu",
-   "note": "Focus Cell; reserved until the command lands"
+   "note": "Toggles active-row focus highlight"
   },
   {
    "seq": "WVF",
@@ -2499,10 +2292,9 @@
   {
    "seq": "WVN",
    "kind": "command",
-   "target": "view.navigation",
-   "pending": true,
+   "target": "arrange.selectionPane",
    "excel": "Navigation",
-   "note": "Navigation pane; reserved until the command lands"
+   "note": "Opens Selection navigation pane"
   },
   {
    "seq": "WVR",
@@ -2848,10 +2640,10 @@
   },
   {
    "seq": "DT",
-   "kind": "command",
-   "target": "data.dataTable",
+   "kind": "dialog",
+   "target": "dataTable",
    "excel": "Data > Table (what-if data table)",
-   "note": "Legacy Excel 2003 menu path (#941)."
+   "note": "Opens Data Table dialog"
   },
   {
    "seq": "VN",
@@ -2911,11 +2703,10 @@
   },
   {
    "seq": "Q",
-   "kind": "command",
-   "target": "ui.search",
-   "pending": true,
+   "kind": "dialog",
+   "target": "commandSearch",
    "excel": "Search / Tell Me",
-   "note": "Alt+Q search box does not exist yet (issue #49)"
+   "note": "Opens Command Palette (Tell Me / Search)"
   }
  ]
 }

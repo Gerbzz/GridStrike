@@ -224,6 +224,8 @@ impl SheetApp {
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         if !self.fonts_ready || self.fonts_rebind {
+            let t = theme::Tokens::get(&ctx);
+            egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.window)).show(ui, |_| {});
             ctx.request_repaint();
             return;
         }

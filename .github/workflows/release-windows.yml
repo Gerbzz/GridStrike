@@ -44,6 +44,14 @@ jobs:
         shell: pwsh
         run: cargo metadata --no-deps --format-version 1 > $null
 
+      - name: Run automated engine, WCAG contrast, and E2E UI smoke tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test --locked -p gridcraft-engine --lib
+          cargo test --locked -p gridcraft-ui-egui --lib theme::contrast_tests
+          cargo test --locked -p gridcraft-ui-egui --test e2e_smoke
+
       - name: Build release binaries
         shell: pwsh
         run: cargo build --locked --release --target x86_64-pc-windows-msvc -p gridcraft --bin gridstrike -p gridcraft-cli --bin gridcraft-cli

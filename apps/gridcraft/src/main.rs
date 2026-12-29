@@ -306,7 +306,7 @@ fn services() -> Services {
                 ("CSV UTF-8 (.csv)", "csv"),
                 ("Web Page (.html)", "html"),
                 ("PDF (.pdf)", "pdf"),
-                ("GridCraft Workbook (.json)", "json"),
+                ("GridStrike Workbook (.json)", "json"),
             ];
             let ext = path.extension().and_then(std::ffi::OsStr::to_str).map(str::to_ascii_lowercase).filter(|e| TYPES.iter().any(|(_, x)| x == e));
             let ext = ext.unwrap_or_else(|| "xlsx".to_string());
@@ -711,9 +711,9 @@ fn main() -> eframe::Result<()> {
     for f in &files {
         app.open_path(f);
     }
-    // Linux/BSD: Excel's layout — no window-manager title bar above ours; our title bar carries the
-    // window controls. `GRIDCRAFT_SYSTEM_TITLEBAR=1` keeps the system frame.
-    app.window_controls = cfg!(not(any(target_os = "macos", target_os = "windows"))) && std::env::var_os("GRIDCRAFT_SYSTEM_TITLEBAR").is_none();
+    // Windows/Linux/BSD: single integrated title bar carrying the window controls (no redundant OS
+    // title bar stacked above ours). `GRIDCRAFT_SYSTEM_TITLEBAR=1` restores the system frame.
+    app.window_controls = cfg!(not(target_os = "macos")) && std::env::var_os("GRIDCRAFT_SYSTEM_TITLEBAR").is_none();
     // The window carries its channel's name and OS app id: a nightly window is never mistaken for
     // the stable one by a dock, a window manager rule or the taskbar (Windows AUMID above). A
     // Flatpak package carries its own id instead, which is what its .desktop file and portal name.

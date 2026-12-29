@@ -107,18 +107,24 @@ fn general_options(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
             "dark" => "Dark",
             _ => "Light",
         };
-        egui::ComboBox::from_id_salt("backstage_theme")
-            .width(160.0)
-            .selected_text(lang.tr(current))
-            .show_ui(ui, |ui| {
-                for (value, label) in [("system", "System"), ("light", "Light"), ("dark", "Dark")] {
-                    if ui.selectable_label(mode == value, lang.tr(label)).clicked() {
-                        app.run_or_alert("view.theme", json!({"mode": value}));
+        ui.horizontal(|ui| {
+            egui::ComboBox::from_id_salt("backstage_theme")
+                .width(160.0)
+                .selected_text(lang.tr(current))
+                .show_ui(ui, |ui| {
+                    for (value, label) in [("system", "System"), ("light", "Light"), ("dark", "Dark")] {
+                        if ui.selectable_label(mode == value, lang.tr(label)).clicked() {
+                            app.run_or_alert("view.theme", json!({"mode": value}));
+                        }
                     }
-                }
-            })
-            .response
-            .labelled_by(label.id);
+                })
+                .response
+                .labelled_by(label.id);
+            let mut dark_canvas = app.ui.dark_canvas;
+            if ui.checkbox(&mut dark_canvas, lang.tr("Dark worksheet canvas")).changed() {
+                app.run_or_alert("view.darkCanvas", json!({"on": dark_canvas}));
+            }
+        });
         ui.end_row();
         let label = ui.label(lang.tr("Interface language"));
         egui::ComboBox::from_id_salt("backstage_language")

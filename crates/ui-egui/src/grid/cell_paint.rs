@@ -29,6 +29,10 @@ pub(super) fn center_across_end(start: u32, limit: u32, continues: impl Fn(u32) 
 }
 
 pub(super) fn look(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut CfCache) -> (Look, Option<CfLook>) {
+    look_on(wb, si, sh, c, cf, &theme::Tokens::light())
+}
+
+pub(super) fn look_on(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut CfCache, tokens: &theme::Tokens) -> (Look, Option<CfLook>) {
     let mut style = wb.styles.get(sh.style_id(c)).clone();
     if let Some(t) = sh.table_at(c) {
         style = gridcraft_engine::tables::table_cell_shown_style(wb, si, t, cf.table_edges(sh, t), c);
@@ -87,12 +91,28 @@ pub(super) fn look(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut Cf
             ))
         }
     };
+    if tokens.dark_sheet() {
+        fill = fill.map(|f| theme::adapt_fill_for_dark_canvas(f, tokens.grid_bg));
+    }
     if let Some(l) = &cfl
         && let Some(rgb) = l.scale_fill
     {
         fill = Some(theme::color32(rgb));
     }
-    let text_color = col32(style.font.color, wb, Color32::BLACK);
+    let text_color = if style.font.color == Color::Auto {
+        match fill {
+            Some(bg) => theme::ink_on(bg),
+            None => tokens.cell_text,
+        }
+    } else {
+        let raw = col32(style.font.color, wb, tokens.cell_text);
+        let surface = fill.unwrap_or(tokens.grid_bg);
+        if tokens.dark_sheet() && theme::luminance(surface) < 0.28 {
+            theme::ensure_contrast_on_dark(raw, surface)
+        } else {
+            raw
+        }
+    };
     (Look { style, fill, text_color }, cfl)
 }
 

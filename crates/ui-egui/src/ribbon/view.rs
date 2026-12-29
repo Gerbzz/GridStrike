@@ -119,10 +119,18 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
             })
             .response
             .labelled_by(label_response.id);
+    });
+    ui.vertical(|ui| {
         let mut animations = app.ui.animations;
         let hint = lang.tr("Glide the selection outline to the cell you move to instead of jumping there");
         if ui.checkbox(&mut animations, lang.tr("Animations")).on_hover_text(hint).changed() {
             act(app, "view.animations", json!({"on": animations}));
+        }
+        let dark_active = ui.ctx().theme() == egui::Theme::Dark;
+        let mut dark_canvas = app.ui.dark_canvas;
+        let canvas_hint = lang.tr("Use an obsidian dark worksheet canvas in Dark Mode instead of white paper");
+        if ui.add_enabled(dark_active, egui::Checkbox::new(&mut dark_canvas, lang.tr("Dark canvas"))).on_hover_text(canvas_hint).changed() {
+            act(app, "view.darkCanvas", json!({"on": dark_canvas}));
         }
     });
     sep(ui);

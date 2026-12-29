@@ -24,6 +24,7 @@ mod find;
 mod format_cells;
 mod function_arguments;
 mod insert_function;
+mod inspect;
 mod names;
 mod paste;
 mod ref_edit;
@@ -617,7 +618,7 @@ impl Dialog {
                         Text { key: "sheet", label: "Unhide sheet:" },
                         Note(app.ui.language.tr_fill("Hidden: {sheets}", &[("sheets", &opts.join(", "))])),
                     ],
-                    json!({"sheet": first}),
+                    json!({"sheet": first, "hiddenSheets": opts}),
                 );
                 d.values.insert("sheet".into(), json!(first));
                 d
@@ -806,6 +807,23 @@ impl Dialog {
             }
             "equation" => return crate::equation::open_editor(app, &params),
             "goalSeek" => Dialog::custom("goalSeek", "Goal Seek", json!({"set": active, "to": "0", "changing": ""})),
+            "scenarioManager" => {
+                let mut d = Dialog::custom("scenarioManager", "Scenario Manager", json!({"mode": "list"}));
+                d.result = app.session.run("data.scenarioManager", json!({})).ok();
+                d
+            }
+            "dataTable" => {
+                let range = app
+                    .session
+                    .active()
+                    .map(|doc| {
+                        let r = doc.selection.current();
+                        if r.height() >= 2 && r.width() >= 2 { r.a1() } else { String::new() }
+                    })
+                    .unwrap_or_default();
+                Dialog::custom("dataTable", "Data Table", json!({"range": range, "rowInput": "", "columnInput": ""}))
+            }
+            "shortcuts" => Dialog::custom("shortcuts", "Keyboard Shortcuts & Quick Start", json!({})),
             "forecastSheet" => Dialog::form(
                 "forecastSheet",
                 "Create Forecast Worksheet",
@@ -1191,7 +1209,7 @@ impl Dialog {
                 d
             }
             "evaluateFormula" => {
-                let mut d = Dialog::custom("evaluateFormula", "Evaluate Formula", json!({}));
+                let mut d = Dialog::custom("evaluateFormula", "Evaluate Formula", json!({"cell": active}));
                 d.result = app.session.run("formulas.evaluateFormula", json!({})).ok();
                 d
             }

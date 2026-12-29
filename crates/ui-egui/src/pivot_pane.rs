@@ -251,7 +251,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                 },
             );
             ui.separator();
-            ui.label(egui::RichText::new(lang.tr("Use a field's menu to move it between areas:")).small().color(t.text_dim));
+            ui.label(egui::RichText::new(lang.tr("Drag fields between areas or click a field for options:")).small().color(t.text_dim));
             let area_height = ((ui.available_height() - 110.0) * 0.5).clamp(48.0, 140.0);
             ui.columns(2, |cols| {
                 for (i, (key, label)) in [("filters", "Filters"), ("columns", "Columns"), ("rows", "Rows"), ("values", "Values")].iter().enumerate() {
@@ -263,11 +263,14 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                         egui::ScrollArea::vertical().id_salt(("pv_area", key)).min_scrolled_height(0.0).max_height(area_height).show(ui, |ui| {
                             for f in area_fields(&info, key) {
                                 let b = ui.add(
-                                    egui::Button::new(egui::RichText::new(format!("{} ▾", f.name)).font(theme::ui_font(12.0)))
+                                    egui::Button::new(egui::RichText::new(&f.name).font(theme::ui_font(12.0)))
                                         .fill(t.ribbon)
                                         .sense(Sense::click_and_drag())
-                                        .min_size(vec2(ui.available_width(), 20.0)),
+                                        .min_size(vec2(ui.available_width(), 22.0)),
                                 );
+                                b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{} options", f.name)));
+                                let chev = Rect::from_center_size(pos2(b.rect.right() - 10.0, b.rect.center().y), vec2(10.0, 10.0));
+                                crate::icons::paint(ui.painter(), chev, crate::icons::Icon::Chevron, t.text_dim);
                                 items.push(b.rect);
                                 let calculated = fields.iter().any(|source| {
                                     source["name"].as_str() == Some(f.source.as_str()) && source["calculated"].as_bool().unwrap_or(false)

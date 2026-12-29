@@ -102,7 +102,8 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
     let most = max_lines(ui.ctx().content_rect().height(), ui.available_rect_before_wrap().height(), row_h);
     let lines = if app.ui.formula_bar_expanded { app.ui.formula_bar_lines.clamp(1, most) } else { last.lines.clamp(1, MAX_LINES) };
     let target = one_line(row_h) + (lines - 1) as f32 * row_h;
-    let h = ui.ctx().animate_value_with_time(egui::Id::unique("formula_bar.height"), target, EASE_SECONDS);
+    let ease = if !crate::motion_enabled(ui.ctx(), app.ui.animations) { 0.0 } else { EASE_SECONDS };
+    let h = ui.ctx().animate_value_with_time(egui::Id::unique("formula_bar.height"), target, ease);
     let mut layout = BarLayout { height: h, ..Default::default() };
     let panel = egui::Panel::top("formula_bar")
         .exact_size(h)
@@ -575,7 +576,7 @@ fn name_box(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Rect {
                     app.run("formulas.defineName", json!({"name": target}))
                 };
                 if let Err(e) = r {
-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
+                    app.message = Some(("GridStrike".into(), crate::clean_error(&e)));
                 }
                 app.grid.ensure_visible = true;
             }

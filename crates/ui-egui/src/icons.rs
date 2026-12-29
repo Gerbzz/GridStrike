@@ -301,9 +301,11 @@ pub fn paint_accent(p: &Painter, rect: Rect, icon: Icon, c: Color32, accent: Opt
     paint_with(p, rect, icon, c, &Palette { accent, ..Palette::of(&Tokens::get(p.ctx())) });
 }
 
-/// Draws `icon` on the sheet, which stays white in both themes, so with the light palette.
+/// Draws `icon` on the sheet, following the sheet's active canvas palette (light or dark canvas).
 pub fn paint_on_sheet(p: &Painter, rect: Rect, icon: Icon, c: Color32) {
-    paint_with(p, rect, icon, c, &Palette::of(&Tokens::light()));
+    let t = Tokens::get(p.ctx());
+    let pal = if t.dark_sheet() { Palette::of(&t) } else { Palette::of(&Tokens::light()) };
+    paint_with(p, rect, icon, c, &pal);
 }
 
 /// Draws `icon` into `rect` (square-ish), in colour `c`, with palette `pal`.

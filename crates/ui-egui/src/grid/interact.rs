@@ -657,7 +657,7 @@ fn handle_cell_double_click(app: &mut SheetApp, input: &InteractionInput<'_>, c:
                 Ok(_) => return true,
                 Err(e) if e == not_a_value_cell => {}
                 Err(e) => {
-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
+                    app.message = Some(("GridStrike".into(), crate::clean_error(&e)));
                     return true;
                 }
             }
@@ -669,7 +669,7 @@ fn handle_cell_double_click(app: &mut SheetApp, input: &InteractionInput<'_>, c:
             match app.run("formulas.selectPrecedents", json!({"cell": anchor.a1(), "allowEmpty": true})) {
                 Ok(serde_json::Value::Null) => {}
                 Ok(_) => app.grid.ensure_visible = true,
-                Err(e) => app.message = Some(("GridCraft".into(), crate::clean_error(&e))),
+                Err(e) => app.message = Some(("GridStrike".into(), crate::clean_error(&e))),
             }
         }
         return true;
@@ -901,7 +901,7 @@ fn handle_release(app: &mut SheetApp, input: &InteractionInput<'_>) {
                     let mode = if mods.command { "alternate" } else { "series" };
                     match app.run("edit.autoFill", json!({"source": src.a1(), "target": t.a1(), "mode": mode})) {
                         Ok(_) => set_fill_tag(app, src, t),
-                        Err(e) => app.message = Some(("GridCraft".into(), crate::clean_error(&e))),
+                        Err(e) => app.message = Some(("GridStrike".into(), crate::clean_error(&e))),
                     }
                 }
             }

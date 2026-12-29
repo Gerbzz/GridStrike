@@ -1,6 +1,6 @@
 use super::active_row::paint_active_row;
 use super::cell_paint::{
-    Look, MergedArea, cell_job, cell_text_y, center_across_end, col32, display_text, galley_baseline_bounds, look, merged_edges, paint_border,
+    Look, MergedArea, cell_job, cell_text_y, center_across_end, col32, display_text, galley_baseline_bounds, look_on, merged_edges, paint_border,
     paint_cell_galley, paint_cf_icon, paint_worksheet_edge, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
 };
 use super::geo::Geo;
@@ -261,11 +261,11 @@ fn paint_backgrounds(q: &mut QuadrantPaint<'_>, cells: &[CellRef], merges: &[Ran
             Some((m, _)) => (geo.range_rect(sh, **m), m.start),
             None => (geo.cell_rect(sh, c), c),
         };
-        let (lk, cfl) = look(wb, si, sh, anchor, cf);
+        let (lk, cfl) = look_on(wb, si, sh, anchor, cf, q.tokens);
         if let Some(f) = lk.fill {
             p.rect_filled(rect.expand(0.0), 0.0, f);
         } else if merge.is_some() {
-            p.rect_filled(rect.shrink(0.5), 0.0, Color32::WHITE);
+            p.rect_filled(rect.shrink(0.5), 0.0, q.tokens.grid_bg);
         }
         looks.push((anchor, rect, lk, cfl));
     }
@@ -290,7 +290,7 @@ fn outside_text_cells(q: &mut QuadrantPaint<'_>, merges: &[RangeRef]) -> Vec<(Ce
         let right = (c1.saturating_add(1)..=c1.saturating_add(20).min(MAX_COLS - 1)).map(|col| CellRef::new(r, col)).find(|&n| !empty_ok(n));
         for n in [left, right].into_iter().flatten() {
             if geo.same_col_pane(n.col, c0) && sh.col_width(n.col) > 0.0 && in_merge(n).is_none() {
-                let (lk, cfl) = look(wb, si, sh, n, cf);
+                let (lk, cfl) = look_on(wb, si, sh, n, cf, q.tokens);
                 outside.push((n, geo.cell_rect(sh, n), lk, cfl));
             }
         }
@@ -320,7 +320,8 @@ fn paint_cell_decorations(q: &QuadrantPaint<'_>, c: CellRef, rect: Rect, lk: &Lo
     if let Some(l) = cfl
         && let Some((frac, rgb, gradient)) = l.bar
     {
-        paint_data_bar(p, rect, frac, rgb, gradient);
+        let cell_bg = lk.fill.unwrap_or(q.tokens.grid_bg);
+        paint_data_bar(p, rect, frac, rgb, gradient, cell_bg, q.tokens);
     }
     if let Some(l) = cfl
         && let Some((set, idx)) = &l.icon
@@ -329,7 +330,7 @@ fn paint_cell_decorations(q: &QuadrantPaint<'_>, c: CellRef, rect: Rect, lk: &Lo
         paint_cf_icon(p, r, set, *idx);
     }
     if lk.style.num_fmt.as_str() == "checkbox" && matches!(v, Value::Bool(_) | Value::Empty) {
-        paint_checkbox(p, rect, (11.0 * z * 1.2).clamp(8.0, 24.0), v == Value::Bool(true));
+        paint_checkbox_with(p, rect, (11.0 * z * 1.2).clamp(8.0, 24.0), v == Value::Bool(true), q.tokens);
         return true;
     }
     false
@@ -338,36 +339,52 @@ fn paint_cell_decorations(q: &QuadrantPaint<'_>, c: CellRef, rect: Rect, lk: &Lo
 /// Most repeats of a fill character laid out in one cell.
 const MAX_FILL_REPEATS: usize = 8192;
 
-fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradient: bool) {
-    let bar = Rect::from_min_size(pos2(rect.left() + 2.0, rect.top() + 2.0), vec2((rect.width() - 4.0) * frac, rect.height() - 4.0));
+fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradient: bool, cell_bg: Color32, t: &Tokens) {
+    let w = ((rect.width() - 4.0) * frac.clamp(0.0, 1.0)).max(0.0);
+    if w < 0.5 {
+        return;
+    }
+    let bar = Rect::from_min_size(pos2(rect.left() + 2.0, rect.top() + 2.5), vec2(w, (rect.height() - 5.0).max(2.0)));
     let col = theme::color32(rgb);
+    let dark_bg = theme::luminance(cell_bg) < 0.28;
+    let accent = if dark_bg { theme::ensure_contrast_on_dark(col, cell_bg) } else { col };
+    let border = theme::blend(cell_bg, accent, if dark_bg { 0.65 } else { 0.55 });
+    // Softly tinted fill keeps overlaid right-aligned numeric values above WCAG AA contrast.
     if gradient {
+        let start = theme::blend(cell_bg, accent, if dark_bg { 0.34 } else { 0.36 });
+        let end = theme::blend(cell_bg, accent, if dark_bg { 0.16 } else { 0.14 });
         let mut mesh = egui::Mesh::default();
-        let light =
-            Color32::from_rgb(((rgb[0] as u16 + 255 * 3) / 4) as u8, ((rgb[1] as u16 + 255 * 3) / 4) as u8, ((rgb[2] as u16 + 255 * 3) / 4) as u8);
         let i = mesh.vertices.len() as u32;
-        for (pt, cc) in [(bar.left_top(), col), (bar.right_top(), light), (bar.right_bottom(), light), (bar.left_bottom(), col)] {
+        for (pt, cc) in [(bar.left_top(), start), (bar.right_top(), end), (bar.right_bottom(), end), (bar.left_bottom(), start)] {
             mesh.colored_vertex(pt, cc);
         }
         mesh.add_triangle(i, i + 1, i + 2);
         mesh.add_triangle(i, i + 2, i + 3);
         p.add(mesh);
-        p.rect_stroke(bar, 0.0, Stroke::new(1.0, col), StrokeKind::Inside);
     } else {
-        p.rect_filled(bar, 0.0, col);
+        let fill = theme::blend(cell_bg, accent, if dark_bg { 0.30 } else { 0.32 });
+        p.rect_filled(bar, 2.0, fill);
     }
+    let rail = Rect::from_min_size(bar.min, vec2(2.5_f32.min(bar.width()), bar.height()));
+    p.rect_filled(rail, 1.0, accent);
+    p.rect_stroke(bar, 2.0, Stroke::new(1.0, border), StrokeKind::Inside);
+    let _ = t;
 }
 
-/// Paints a checkbox at a size chosen by the sheet or page preview.
+/// Paints a checkbox at a size chosen by the sheet or page preview (paper-white defaults).
 pub(crate) fn paint_checkbox(p: &egui::Painter, rect: Rect, size: f32, on: bool) {
+    paint_checkbox_with(p, rect, size, on, &Tokens::light());
+}
+
+fn paint_checkbox_with(p: &egui::Painter, rect: Rect, size: f32, on: bool, t: &Tokens) {
     let b = Rect::from_center_size(rect.center(), vec2(size, size));
     let scale = (size / 8.0).min(1.0);
     let radius = 2.0 * scale;
-    let color = if on { Color32::from_rgb(0x10, 0x7C, 0x41) } else { Color32::WHITE };
+    let color = if on { t.sheet_fill } else { t.grid_bg };
     p.rect_filled(b, radius, color);
-    p.rect_stroke(b, radius, Stroke::new(scale, if on { color } else { Color32::from_gray(110) }), StrokeKind::Inside);
+    p.rect_stroke(b, radius, Stroke::new(scale, if on { color } else { t.sheet_control_border }), StrokeKind::Inside);
     if on {
-        crate::icons::paint_on_sheet(p, b.shrink(1.5 * scale), crate::icons::Icon::Check, Color32::WHITE);
+        crate::icons::paint_on_sheet(p, b.shrink(1.5 * scale), crate::icons::Icon::Check, t.on_accent);
     }
 }
 
@@ -446,7 +463,11 @@ fn paint_cell(q: &mut QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<
     if text.is_empty() {
         return;
     }
-    let color = ncolor.unwrap_or(lk.text_color);
+    let color = match ncolor {
+        Some(nc) if lk.fill.is_none() && t.dark_sheet() => theme::ensure_contrast_on_dark(nc, t.grid_bg),
+        Some(nc) => nc,
+        None => lk.text_color,
+    };
     let direction = crate::text_direction::cell_direction(st.align.reading_order, &text);
     let halign = match st.align.h {
         HAlign::General => match v {
@@ -693,18 +714,26 @@ fn paint_borders(q: &mut QuadrantPaint<'_>, looks: &[(CellRef, Rect, Look, Optio
                 (b.right, [rect.right_top(), rect.right_bottom()]),
             ],
         };
+        let resolve_border = |c: gridcraft_engine::model::Color| {
+            if c == gridcraft_engine::model::Color::Auto {
+                if t.dark_sheet() { t.text_dim } else { t.cell_text }
+            } else {
+                let raw = col32(c, wb, t.cell_text);
+                if t.dark_sheet() && theme::contrast(raw, t.grid_bg) < 2.4 { theme::ensure_contrast_on_dark(raw, t.grid_bg) } else { raw }
+            }
+        };
         for (line, pts) in edges {
             if line.is_none() {
                 continue;
             }
-            let col = col32(line.color, wb, Color32::BLACK);
+            let col = resolve_border(line.color);
             paint_worksheet_edge(p, pts, line.style, col);
         }
         if !b.diag_down.is_none() {
-            paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, col32(b.diag_down.color, wb, Color32::BLACK));
+            paint_border(p, [rect.left_top(), rect.right_bottom()], b.diag_down.style, resolve_border(b.diag_down.color));
         }
         if !b.diag_up.is_none() {
-            paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, col32(b.diag_up.color, wb, Color32::BLACK));
+            paint_border(p, [rect.left_bottom(), rect.right_top()], b.diag_up.style, resolve_border(b.diag_up.color));
         }
         // Comment / note indicator.
         if let Some(cm) = sh.comments.get(c) {

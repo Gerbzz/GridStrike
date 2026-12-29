@@ -50,16 +50,56 @@ pub fn paint_chart(p: &Painter, rect: Rect, wb: &Workbook, sheet: usize, chart: 
 
 /// Paints chart primitives at `origin`, scaled by `z`.
 pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
+    let t = Tokens::get(p.ctx());
+    let dark_chart = t.dark_sheet();
+    let adapt_bg = |c: [u8; 4]| -> Color32 {
+        let col = rgba(c);
+        if !dark_chart || c[3] < 200 {
+            return col;
+        }
+        let chroma = c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2]);
+        if chroma <= 18 && theme::luminance(col) >= 0.85 { t.ribbon } else { col }
+    };
+    let adapt_stroke = |c: [u8; 4]| -> Color32 {
+        let col = rgba(c);
+        if !dark_chart || c[3] < 80 {
+            return col;
+        }
+        let chroma = c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2]);
+        if chroma <= 18 {
+            let lum = theme::luminance(col);
+            if lum >= 0.92 {
+                t.ribbon
+            } else if lum >= 0.55 {
+                t.ribbon_border
+            } else if lum < 0.35 {
+                t.text_dim
+            } else {
+                col
+            }
+        } else if theme::contrast(col, t.grid_bg) < 3.5 {
+            theme::ensure_contrast_on_dark(col, t.grid_bg)
+        } else {
+            col
+        }
+    };
+    let adapt_text = |c: [u8; 4]| -> Color32 {
+        let col = rgba(c);
+        if !dark_chart {
+            return col;
+        }
+        theme::ensure_contrast_on_dark(col, t.ribbon)
+    };
     let pt = |x: f32, y: f32| pos2(origin.x + x * z, origin.y + y * z);
     for prim in prims {
         match prim {
             Prim::Rect { x, y, w, h, fill, stroke, radius } => {
                 let r = Rect::from_min_size(pt(*x, *y), vec2(w * z, h * z));
                 if let Some(f) = fill {
-                    p.rect_filled(r, radius * z, rgba(*f));
+                    p.rect_filled(r, radius * z, adapt_bg(*f));
                 }
                 if let Some((c, wd)) = stroke {
-                    p.rect_stroke(r, radius * z, Stroke::new(wd * z.max(0.5), rgba(*c)), StrokeKind::Inside);
+                    p.rect_stroke(r, radius * z, Stroke::new(wd * z.max(0.5), adapt_stroke(*c)), StrokeKind::Inside);
                 }
             }
             Prim::Line { pts, color, width, dash } => {
@@ -67,10 +107,11 @@ pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
                 if v.len() < 2 {
                     continue;
                 }
+                let col = adapt_stroke(*color);
                 if *dash {
-                    p.extend(egui::Shape::dashed_line(&v, Stroke::new(width * z.max(0.5), rgba(*color)), 4.0 * z, 3.0 * z));
+                    p.extend(egui::Shape::dashed_line(&v, Stroke::new(width * z.max(0.5), col), 4.0 * z, 3.0 * z));
                 } else {
-                    p.add(PathShape::line(v, PathStroke::new(width * z.max(0.5), rgba(*color))));
+                    p.add(PathShape::line(v, PathStroke::new(width * z.max(0.5), col)));
                 }
             }
             Prim::Polygon { pts, fill, stroke } => {
@@ -87,7 +128,7 @@ pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
                     p.add(egui::Shape::mesh(area_mesh(&v, rgba(*fill))));
                 }
                 if let Some((c, w)) = stroke {
-                    p.add(PathShape::closed_line(v, PathStroke::new(w * z.max(0.5), rgba(*c))));
+                    p.add(PathShape::closed_line(v, PathStroke::new(w * z.max(0.5), adapt_stroke(*c))));
                 }
             }
             Prim::Wedge { cx, cy, r_outer, r_inner, a0, a1, fill, stroke } => {
@@ -114,7 +155,7 @@ pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
                     } else {
                         outline.push(c);
                     }
-                    p.add(PathShape::closed_line(outline, PathStroke::new(w * z.max(0.5), rgba(*sc))));
+                    p.add(PathShape::closed_line(outline, PathStroke::new(w * z.max(0.5), adapt_stroke(*sc))));
                 }
             }
             Prim::Circle { cx, cy, r, fill, stroke } => {
@@ -122,12 +163,12 @@ pub fn paint_prims(p: &Painter, origin: Pos2, prims: &[Prim], z: f32) {
                     p.circle_filled(pt(*cx, *cy), r * z, rgba(*f));
                 }
                 if let Some((c, w)) = stroke {
-                    p.circle_stroke(pt(*cx, *cy), r * z, Stroke::new(w * z.max(0.5), rgba(*c)));
+                    p.circle_stroke(pt(*cx, *cy), r * z, Stroke::new(w * z.max(0.5), adapt_stroke(*c)));
                 }
             }
             Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
                 let font: FontId = if *bold { theme::ui_bold(size * z) } else { theme::ui_font(size * z) };
-                let galley = p.layout_no_wrap(text.clone(), font, rgba(*color));
+                let galley = p.layout_no_wrap(text.clone(), font, adapt_text(*color));
                 let sz = galley.size();
                 let ax = match align {
                     HAlign::Left => 0.0,

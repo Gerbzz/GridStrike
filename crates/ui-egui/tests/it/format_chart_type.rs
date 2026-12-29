@@ -21,8 +21,10 @@ fn open_chart_type(t: &str, sub: &str) -> (Harness, u32) {
     h.state_mut().select_object_id(Some(id));
     h.state_mut().grid.pane = Some("formatChart".into());
     h.run_steps(2);
-    h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").click();
-    h.run_steps(2);
+    if h.query_all_by_role_and_label(Role::Button, "Stacked Column").next().is_none() {
+        h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").click();
+        h.run_steps(2);
+    }
     (h, id)
 }
 

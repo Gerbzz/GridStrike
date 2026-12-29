@@ -25,6 +25,7 @@ impl SheetApp {
             ctx.request_repaint();
         }
         self.effective_dark = ctx.theme() == egui::Theme::Dark;
+        crate::theme::set_dark_canvas(ctx, self.ui.dark_canvas);
     }
 
     /// Upstream ArtCraft auto-update checks are permanently disabled in GridStrike builds.

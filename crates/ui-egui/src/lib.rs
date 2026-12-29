@@ -114,6 +114,8 @@ fn parse_resize_direction(value: &str) -> Option<egui::ResizeDirection> {
 pub struct UiState {
     /// The manual preference, retained when following the system appearance.
     pub dark: bool,
+    /// Use the obsidian dark worksheet canvas in Dark Mode (`false` keeps classic white paper).
+    pub dark_canvas: bool,
     pub system_theme: bool,
     pub ribbon_tab: String,
     pub ribbon_collapsed: bool,
@@ -160,6 +162,49 @@ pub struct UiState {
 pub const INTERFACE_SCALE_MIN: u16 = 75;
 pub const INTERFACE_SCALE_MAX: u16 = 200;
 
+/// Whether the host OS or environment asks for reduced motion.
+///
+/// Honors `GRIDSTRIKE_REDUCE_MOTION` / `PREFERS_REDUCED_MOTION` everywhere, plus the Windows
+/// `Control Panel\Desktop\WindowMetrics\MinAnimate` preference on desktop launches.
+pub fn system_prefers_reduced_motion() -> bool {
+    if let Ok(v) = std::env::var("GRIDSTRIKE_REDUCE_MOTION").or_else(|_| std::env::var("PREFERS_REDUCED_MOTION")) {
+        let v = v.trim();
+        if v == "1" || v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("yes") {
+            return true;
+        }
+        if v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("no") {
+            return false;
+        }
+    }
+    static OS_REDUCE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OS_REDUCE.get_or_init(|| {
+        #[cfg(all(target_os = "windows", not(test)))]
+        {
+            if std::env::var_os("GRIDCRAFT_NO_PREFS").is_some() {
+                return false;
+            }
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            if let Ok(out) = std::process::Command::new("reg")
+                .args(["query", r"HKCU\Control Panel\Desktop\WindowMetrics", "/v", "MinAnimate"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+            {
+                let text = String::from_utf8_lossy(&out.stdout);
+                if text.lines().any(|l| l.contains("MinAnimate") && l.trim().ends_with(" 0")) {
+                    return true;
+                }
+            }
+        }
+        false
+    })
+}
+
+/// Whether subtle UI motion (selection glide, formula-bar ease) should animate on this frame.
+pub fn motion_enabled(ctx: &egui::Context, animations: bool) -> bool {
+    animations && !system_prefers_reduced_motion() && ctx.global_style().animation_time > 0.0
+}
+
 /// A requested interface size, rounded and clamped to the supported range; `None` when it isn't
 /// a finite number.
 pub fn clamp_interface_scale(percent: f64) -> Option<u16> {
@@ -175,6 +220,7 @@ impl Default for UiState {
     fn default() -> Self {
         UiState {
             dark: false,
+            dark_canvas: true,
             system_theme: false,
             ribbon_tab: "Home".into(),
             ribbon_collapsed: false,

@@ -100,11 +100,12 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
             let scale = (520.0 / h).min(440.0 / w);
             let (rect, _) = ui.allocate_exact_size(vec2(w * scale, h * scale), Sense::hover());
             let p = ui.painter();
+            let paper = Tokens::light();
             p.rect_filled(rect.translate(vec2(2.0, 3.0)), 2.0, t.shadow);
-            p.rect_filled(rect, 2.0, t.grid_bg);
+            p.rect_filled(rect, 2.0, paper.grid_bg);
             p.rect_stroke(rect, 2.0, Stroke::new(1.0, t.ribbon_border), StrokeKind::Inside);
             if let Some(d) = app.session.active() {
-                paint_page(p, rect, w, page, &d.wb, &t);
+                paint_page(p, rect, w, page, &d.wb, &paper);
             }
             let sheet = page.get("sheet").and_then(Json::as_str).unwrap_or("");
             let range = page.get("range").and_then(Json::as_str).unwrap_or("");
@@ -112,14 +113,26 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
             dim(ui, &format!("{sheet} · {range}"));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                if ui.add_enabled(bs.preview_page > 0, egui::Button::new("◀")).on_hover_text(lang.tr("Previous page")).clicked() {
+                let prev_clicked = ui
+                    .add_enabled_ui(bs.preview_page > 0, |ui| {
+                        crate::widgets::icon_button(ui, crate::icons::Icon::Left, if bs.preview_page > 0 { t.text } else { t.text_disabled }, "Previous page", vec2(26.0, 24.0))
+                    })
+                    .inner
+                    .clicked();
+                if prev_clicked {
                     bs.preview_page = bs.preview_page.saturating_sub(1);
                 }
                 // The page's own number in the job, as its header and footer print it.
                 let number = page.get("page").and_then(Json::as_u64).unwrap_or(bs.preview_page as u64 + 1);
                 let text = lang.tr("Page {page} of {pages}").replace("{page}", &number.to_string()).replace("{pages}", &total.to_string());
                 ui.label(text);
-                if ui.add_enabled(bs.preview_page < last, egui::Button::new("▶")).on_hover_text(lang.tr("Next page")).clicked() {
+                let next_clicked = ui
+                    .add_enabled_ui(bs.preview_page < last, |ui| {
+                        crate::widgets::icon_button(ui, crate::icons::Icon::Right, if bs.preview_page < last { t.text } else { t.text_disabled }, "Next page", vec2(26.0, 24.0))
+                    })
+                    .inner
+                    .clicked();
+                if next_clicked {
                     bs.preview_page = (bs.preview_page + 1).min(last);
                 }
             });

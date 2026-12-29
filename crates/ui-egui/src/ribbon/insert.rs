@@ -73,97 +73,99 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
         act(app, "insert.recommendedCharts", json!({}));
     }
     ui.vertical(|ui| {
-        ui.horizontal(|ui| {
-            for (icon, tip, cid, subs) in [
-                (
-                    Icon::ChartBar,
-                    "Column or Bar",
-                    "insert.chart.column",
-                    vec![
-                        ("Clustered Column", "column", ""),
-                        ("Stacked Column", "column", "stacked"),
-                        ("100% Stacked Column", "column", "stacked100"),
-                        ("Clustered Bar", "bar", ""),
-                        ("Stacked Bar", "bar", "stacked"),
-                        ("100% Stacked Bar", "bar", "stacked100"),
-                    ],
-                ),
-                (
-                    Icon::ChartLine,
-                    "Line or Area",
-                    "insert.chart.line",
-                    vec![
-                        ("Line", "line", ""),
-                        ("Line with Markers", "line", "markers"),
-                        ("Stacked Line", "line", "stacked"),
-                        ("100% Stacked Line", "line", "stacked100"),
-                        ("100% Stacked Line with Markers", "line", "stacked100Markers"),
-                        ("Area", "area", ""),
-                        ("Stacked Area", "area", "stacked"),
-                        ("100% Stacked Area", "area", "stacked100"),
-                    ],
-                ),
-                (Icon::ChartPie, "Pie or Doughnut", "insert.chart.pie", vec![("Pie", "pie", ""), ("Doughnut", "doughnut", "")]),
-            ] {
-                let r = small_button(ui, icon, "", tip, true);
-                control_keytip(app, ui, &r, cid);
-                let forced_c = invoke(app, cid);
-                egui::Popup::menu(&r).open_memory(popup_command(forced_c, r.clicked())).show(|ui| {
-                    for (label, k, s) in &subs {
-                        if ui.button(*label).clicked() {
-                            act(app, "insert.chart", json!({"type": k, "subtype": s}));
-                        }
+        for (icon, label, tip, cid, subs) in [
+            (
+                Icon::ChartBar,
+                "Bar",
+                "Column or Bar",
+                "insert.chart.column",
+                vec![
+                    ("Clustered Column", "column", ""),
+                    ("Stacked Column", "column", "stacked"),
+                    ("100% Stacked Column", "column", "stacked100"),
+                    ("Clustered Bar", "bar", ""),
+                    ("Stacked Bar", "bar", "stacked"),
+                    ("100% Stacked Bar", "bar", "stacked100"),
+                ],
+            ),
+            (
+                Icon::ChartLine,
+                "Line",
+                "Line or Area",
+                "insert.chart.line",
+                vec![
+                    ("Line", "line", ""),
+                    ("Line with Markers", "line", "markers"),
+                    ("Stacked Line", "line", "stacked"),
+                    ("100% Stacked Line", "line", "stacked100"),
+                    ("100% Stacked Line with Markers", "line", "stacked100Markers"),
+                    ("Area", "area", ""),
+                    ("Stacked Area", "area", "stacked"),
+                    ("100% Stacked Area", "area", "stacked100"),
+                ],
+            ),
+            (Icon::ChartPie, "Pie", "Pie or Doughnut", "insert.chart.pie", vec![("Pie", "pie", ""), ("Doughnut", "doughnut", "")]),
+        ] {
+            let r = small_button(ui, icon, label, tip, true);
+            control_keytip(app, ui, &r, cid);
+            let forced_c = invoke(app, cid);
+            egui::Popup::menu(&r).open_memory(popup_command(forced_c, r.clicked())).show(|ui| {
+                for (label, k, s) in &subs {
+                    if ui.button(*label).clicked() {
+                        act(app, "insert.chart", json!({"type": k, "subtype": s}));
                     }
-                });
-            }
-        });
-        ui.horizontal(|ui| {
-            for (icon, tip, cid, subs) in [
-                (
-                    Icon::ChartScatter,
-                    "Scatter or Bubble",
-                    "insert.chart.scatter",
-                    vec![("Scatter", "scatter", ""), ("Scatter with Lines", "scatter", "lines"), ("Bubble", "bubble", "")],
-                ),
-                (
-                    Icon::Chart,
-                    "Statistic",
-                    "insert.chart.statistic",
-                    vec![("Histogram", "histogram", ""), ("Pareto", "pareto", ""), ("Box & Whisker", "boxWhisker", "")],
-                ),
-                (
-                    Icon::Theme,
-                    "Hierarchy & more",
-                    "insert.chart.hierarchy",
-                    vec![
-                        ("Treemap", "treemap", ""),
-                        ("Sunburst", "sunburst", ""),
-                        ("Waterfall", "waterfall", ""),
-                        ("Funnel", "funnel", ""),
-                        ("Radar", "radar", ""),
-                        ("Stock", "stock", ""),
-                        ("Combo", "combo", ""),
-                    ],
-                ),
-            ] {
-                let r = small_button(ui, icon, "", tip, true);
-                control_keytip(app, ui, &r, cid);
-                let forced_c = invoke(app, cid);
-                egui::Popup::menu(&r).open_memory(popup_command(forced_c, r.clicked())).show(|ui| {
-                    for (label, k, s) in &subs {
-                        if ui.button(*label).clicked() {
-                            act(app, "insert.chart", json!({"type": k, "subtype": s}));
-                        }
+                }
+            });
+        }
+    });
+    ui.vertical(|ui| {
+        for (icon, label, tip, cid, subs) in [
+            (
+                Icon::ChartScatter,
+                "Scatter",
+                "Scatter or Bubble",
+                "insert.chart.scatter",
+                vec![("Scatter", "scatter", ""), ("Scatter with Lines", "scatter", "lines"), ("Bubble", "bubble", "")],
+            ),
+            (
+                Icon::Chart,
+                "Stats",
+                "Statistic",
+                "insert.chart.statistic",
+                vec![("Histogram", "histogram", ""), ("Pareto", "pareto", ""), ("Box & Whisker", "boxWhisker", "")],
+            ),
+            (
+                Icon::Theme,
+                "More",
+                "Hierarchy & more",
+                "insert.chart.hierarchy",
+                vec![
+                    ("Treemap", "treemap", ""),
+                    ("Sunburst", "sunburst", ""),
+                    ("Waterfall", "waterfall", ""),
+                    ("Funnel", "funnel", ""),
+                    ("Radar", "radar", ""),
+                    ("Stock", "stock", ""),
+                    ("Combo", "combo", ""),
+                ],
+            ),
+        ] {
+            let r = small_button(ui, icon, label, tip, true);
+            control_keytip(app, ui, &r, cid);
+            let forced_c = invoke(app, cid);
+            egui::Popup::menu(&r).open_memory(popup_command(forced_c, r.clicked())).show(|ui| {
+                for (label, k, s) in &subs {
+                    if ui.button(*label).clicked() {
+                        act(app, "insert.chart", json!({"type": k, "subtype": s}));
                     }
-                });
-            }
-        });
+                }
+            });
+        }
     });
     sep(ui);
     if big_button(ui, Icon::Filter, "Slicer", "Insert a slicer to filter a table", false).clicked() {
         act(app, "insert.slicer", json!({}));
     }
-    sep(ui);
     let sp = big_button(ui, Icon::Sparkline, "Sparklines", "Sparklines", true);
     anchor_keytip(app, ui, &sp, &["dialog:sparkline"]);
     egui::Popup::menu(&sp).show(|ui| {

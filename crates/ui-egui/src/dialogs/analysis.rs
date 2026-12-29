@@ -43,6 +43,312 @@ pub(super) fn goal_seek(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, c
     }
 }
 
+/// Parse one comma-separated scenario value into a JSON number, bool or string.
+fn parse_scenario_value(raw: &str) -> Json {
+    let s = raw.trim();
+    if let Ok(n) = s.parse::<f64>()
+        && n.is_finite()
+    {
+        return json!(n);
+    }
+    if s.eq_ignore_ascii_case("true") {
+        return json!(true);
+    }
+    if s.eq_ignore_ascii_case("false") {
+        return json!(false);
+    }
+    json!(s)
+}
+
+/// Data › What-If Analysis › Scenario Manager: list, show, add, edit, delete and summarize scenarios.
+pub(super) fn scenario_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, open: &mut bool) {
+    let t = crate::theme::Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    let mode = d.values.get("mode").and_then(Json::as_str).unwrap_or("list").to_string();
+
+    if d.result.is_none() {
+        d.result = app.session.run("data.scenarioManager", json!({})).ok();
+    }
+
+    match mode.as_str() {
+        "edit" => {
+            let replacing = d.values.get("replace").and_then(Json::as_bool).unwrap_or(false);
+            ui.label(egui::RichText::new(if replacing { "Edit Scenario" } else { "Add Scenario" }).strong().color(t.text));
+            ui.add_space(4.0);
+            egui::Grid::new("sc_edit").spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                let l = ui.label("Scenario name:");
+                let mut name = d.values.get("name").and_then(Json::as_str).unwrap_or("").to_string();
+                if ui.add_enabled(!replacing, egui::TextEdit::singleline(&mut name).desired_width(240.0)).labelled_by(l.id).changed() {
+                    d.values.insert("name".into(), json!(name));
+                }
+                ui.end_row();
+
+                let l = ui.label("Changing cells:");
+                ref_edit(app, ui, d, "changing", RefLabel::By(l.id), 240.0);
+                ui.end_row();
+
+                let l = ui.label("Values (comma-separated):");
+                let mut vals = d.values.get("valuesText").and_then(Json::as_str).unwrap_or("").to_string();
+                if ui
+                    .add(egui::TextEdit::singleline(&mut vals).desired_width(240.0).hint_text("Blank captures current cell values"))
+                    .labelled_by(l.id)
+                    .changed()
+                {
+                    d.values.insert("valuesText".into(), json!(vals));
+                }
+                ui.end_row();
+
+                let l = ui.label("Comment:");
+                let mut comment = d.values.get("comment").and_then(Json::as_str).unwrap_or("").to_string();
+                if ui.add(egui::TextEdit::singleline(&mut comment).desired_width(240.0)).labelled_by(l.id).changed() {
+                    d.values.insert("comment".into(), json!(comment));
+                }
+                ui.end_row();
+            });
+            ui.add_space(8.0);
+            let name = d.values.get("name").and_then(Json::as_str).unwrap_or("").trim().to_string();
+            let changing = d.values.get("changing").and_then(Json::as_str).unwrap_or("").trim().to_string();
+            let vals_text = d.values.get("valuesText").and_then(Json::as_str).unwrap_or("").trim().to_string();
+            let comment = d.values.get("comment").and_then(Json::as_str).unwrap_or("").to_string();
+            let can_save = !name.is_empty() && !changing.is_empty();
+            ui.horizontal(|ui| {
+                if ui.button("Back").clicked() {
+                    let _ = end_pick(app, d);
+                    d.values.insert("mode".into(), json!("list"));
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let save_btn = egui::Button::new(egui::RichText::new("Save Scenario").color(t.on_accent)).fill(t.accent);
+                    if ui.add_enabled(can_save, save_btn).clicked() {
+                        if home_sheet_deleted(app, d) {
+                            app.message = Some((d.title.clone(), SHEET_DELETED.into()));
+                        } else if let Err(e) = end_pick(app, d) {
+                            app.message = Some((d.title.clone(), crate::clean_error(&e)));
+                        } else {
+                            let mut p = json!({"name": name, "changing": changing, "comment": comment, "replace": replacing});
+                            if !vals_text.is_empty() {
+                                let arr: Vec<Json> = vals_text.split(',').map(parse_scenario_value).collect();
+                                p["values"] = Json::Array(arr);
+                            }
+                            match app.run("data.scenarioAdd", p) {
+                                Ok(_) => {
+                                    d.result = app.session.run("data.scenarioManager", json!({})).ok();
+                                    d.values.insert("mode".into(), json!("list"));
+                                    app.toast = Some((format!("Saved scenario '{name}'."), crate::now_ms()));
+                                }
+                                Err(e) => app.message = Some(("Scenario Manager".into(), crate::clean_error(&e))),
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        "summary" => {
+            ui.label(egui::RichText::new("Create Scenario Summary Sheet").strong().color(t.text));
+            ui.label(egui::RichText::new("Compare all scenarios side by side on a new worksheet.").small().color(t.text_dim));
+            ui.add_space(6.0);
+            egui::Grid::new("sc_sum").spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+                let l = ui.label("Result cells:");
+                ref_edit(app, ui, d, "resultCells", RefLabel::By(l.id), 240.0);
+                ui.end_row();
+            });
+            ui.add_space(8.0);
+            let result_cells = d.values.get("resultCells").and_then(Json::as_str).unwrap_or("").trim().to_string();
+            ui.horizontal(|ui| {
+                if ui.button("Back").clicked() {
+                    let _ = end_pick(app, d);
+                    d.values.insert("mode".into(), json!("list"));
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let create_btn = egui::Button::new(egui::RichText::new("Create Summary").color(t.on_accent)).fill(t.accent);
+                    if ui.add(create_btn).clicked() {
+                        if let Err(e) = end_pick(app, d) {
+                            app.message = Some((d.title.clone(), crate::clean_error(&e)));
+                        } else {
+                            let p = if result_cells.is_empty() { json!({}) } else { json!({"resultCells": result_cells}) };
+                            match app.run("data.scenarioSummary", p) {
+                                Ok(_) => {
+                                    *open = false;
+                                    app.toast = Some(("Created Scenario Summary worksheet.".into(), crate::now_ms()));
+                                }
+                                Err(e) => app.message = Some(("Scenario Summary".into(), crate::clean_error(&e))),
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        _ => {
+            let scenarios = d.result.as_ref().and_then(|r| r["scenarios"].as_array()).cloned().unwrap_or_default();
+            ui.label(egui::RichText::new("Scenarios on this worksheet:").color(t.text));
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                egui::Frame::NONE
+                    .fill(t.input_bg)
+                    .corner_radius(4.0)
+                    .inner_margin(8.0)
+                    .stroke(egui::Stroke::new(1.0, t.input_border))
+                    .show(ui, |ui| {
+                        ui.set_min_size(vec2(260.0, 170.0));
+                        ui.with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| {
+                            if scenarios.is_empty() {
+                                ui.label(egui::RichText::new("No scenarios defined yet.").strong().color(t.text));
+                                ui.add_space(4.0);
+                                ui.label(egui::RichText::new("Click Add… to capture a named set of input values and compare outcomes.").color(t.text_dim));
+                            } else {
+                                d.list_index = d.list_index.min(scenarios.len().saturating_sub(1));
+                                egui::ScrollArea::vertical().max_height(166.0).show(ui, |ui| {
+                                    for (i, sc) in scenarios.iter().enumerate() {
+                                        let name = sc["name"].as_str().unwrap_or("");
+                                        let changing = sc["changing"].as_str().unwrap_or("");
+                                        let label = format!("{name}  ({changing})");
+                                        if ui.selectable_label(i == d.list_index, label).clicked() {
+                                            d.list_index = i;
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                    });
+                ui.vertical(|ui| {
+                    let selected = scenarios.get(d.list_index).cloned();
+                    let w = vec2(110.0, 24.0);
+                    let show_btn = if selected.is_some() {
+                        egui::Button::new(egui::RichText::new("Show").color(t.on_accent)).fill(t.accent).min_size(w)
+                    } else {
+                        egui::Button::new("Show").min_size(w)
+                    };
+                    if ui.add_enabled(selected.is_some(), show_btn).clicked()
+                        && let Some(sc) = &selected
+                    {
+                        let name = sc["name"].as_str().unwrap_or("");
+                        match app.run("data.scenarioShow", json!({"name": name})) {
+                            Ok(_) => app.toast = Some((format!("Applied scenario '{name}'."), crate::now_ms())),
+                            Err(e) => app.message = Some(("Scenario Manager".into(), crate::clean_error(&e))),
+                        }
+                    }
+                    let add_btn = if selected.is_none() {
+                        egui::Button::new(egui::RichText::new("Add…").color(t.on_accent)).fill(t.accent).min_size(w)
+                    } else {
+                        egui::Button::new("Add…").min_size(w)
+                    };
+                    if ui.add(add_btn).clicked() {
+                        let sel = current_area_ref(app, d);
+                        d.values.insert("mode".into(), json!("edit"));
+                        d.values.insert("replace".into(), json!(false));
+                        d.values.insert("name".into(), json!(""));
+                        d.values.insert("changing".into(), json!(sel));
+                        d.values.insert("valuesText".into(), json!(""));
+                        d.values.insert("comment".into(), json!(""));
+                    }
+                    if ui.add_enabled(selected.is_some(), egui::Button::new("Edit…").min_size(w)).clicked()
+                        && let Some(sc) = &selected
+                    {
+                        let vals = sc["values"]
+                            .as_array()
+                            .map(|a| a.iter().map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).collect::<Vec<_>>().join(", "))
+                            .unwrap_or_default();
+                        d.values.insert("mode".into(), json!("edit"));
+                        d.values.insert("replace".into(), json!(true));
+                        d.values.insert("name".into(), sc["name"].clone());
+                        d.values.insert("changing".into(), sc["changing"].clone());
+                        d.values.insert("valuesText".into(), json!(vals));
+                        d.values.insert("comment".into(), sc["comment"].clone());
+                    }
+                    if ui.add_enabled(selected.is_some(), egui::Button::new("Delete").min_size(w)).clicked()
+                        && let Some(sc) = &selected
+                    {
+                        let name = sc["name"].as_str().unwrap_or("");
+                        match app.run("data.scenarioDelete", json!({"name": name})) {
+                            Ok(_) => {
+                                d.result = app.session.run("data.scenarioManager", json!({})).ok();
+                                app.toast = Some((format!("Deleted scenario '{name}'."), crate::now_ms()));
+                            }
+                            Err(e) => app.message = Some(("Scenario Manager".into(), crate::clean_error(&e))),
+                        }
+                    }
+                    if ui.add_enabled(!scenarios.is_empty(), egui::Button::new("Summary…").min_size(w)).clicked() {
+                        let active = app.session.active().map(|doc| doc.selection.active.a1()).unwrap_or_default();
+                        d.values.insert("resultCells".into(), json!(active));
+                        d.values.insert("mode".into(), json!("summary"));
+                    }
+                    ui.add_space(6.0);
+                    if ui.add(egui::Button::new(lang.tr("Close")).min_size(w)).clicked() {
+                        *open = false;
+                    }
+                });
+            });
+            if let Some(sc) = scenarios.get(d.list_index) {
+                ui.add_space(6.0);
+                let changing = sc["changing"].as_str().unwrap_or("");
+                let vals = sc["values"]
+                    .as_array()
+                    .map(|a| a.iter().map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).collect::<Vec<_>>().join(", "))
+                    .unwrap_or_default();
+                let comment = sc["comment"].as_str().unwrap_or("");
+                ui.label(egui::RichText::new(format!("Changing cells: {changing}  →  {vals}")).small().color(t.text_dim));
+                if !comment.is_empty() {
+                    ui.label(egui::RichText::new(format!("Comment: {comment}")).small().color(t.text_dim));
+                }
+            }
+        }
+    }
+}
+
+/// Data › What-If Analysis › Data Table: one- or two-variable sensitivity table calculator.
+pub(super) fn data_table(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+    let t = crate::theme::Tokens::get(ui.ctx());
+    ui.label(
+        egui::RichText::new(
+            "Substitute one or two input cells across a table range (at least 2×2). \
+             Provide Row input cell, Column input cell, or both.",
+        )
+        .small()
+        .color(t.text_dim),
+    );
+    ui.add_space(6.0);
+    egui::Grid::new("dt_grid").spacing(vec2(10.0, 6.0)).show(ui, |ui| {
+        let l = ui.label("Table range:");
+        ref_edit(app, ui, d, "range", RefLabel::By(l.id), 210.0);
+        ui.end_row();
+        let l = ui.label("Row input cell:");
+        ref_edit(app, ui, d, "rowInput", RefLabel::By(l.id), 210.0);
+        ui.end_row();
+        let l = ui.label("Column input cell:");
+        ref_edit(app, ui, d, "columnInput", RefLabel::By(l.id), 210.0);
+        ui.end_row();
+    });
+    let get = |k: &str| d.values.get(k).and_then(Json::as_str).unwrap_or("").trim().to_string();
+    let (range, row_in, col_in) = (get("range"), get("rowInput"), get("columnInput"));
+    let ready = !range.is_empty() && (!row_in.is_empty() || !col_in.is_empty());
+    super::show::ok_cancel_enabled(ui, confirm, open, ready);
+    if *confirm && home_sheet_deleted(app, d) {
+        app.message = Some((d.title.clone(), SHEET_DELETED.into()));
+        *confirm = false;
+    }
+    if *confirm && let Err(e) = end_pick(app, d) {
+        app.message = Some((d.title.clone(), crate::clean_error(&e)));
+        *confirm = false;
+    }
+    if *confirm {
+        let mut params = serde_json::Map::new();
+        params.insert("range".into(), json!(range));
+        if !row_in.is_empty() {
+            params.insert("rowInput".into(), json!(row_in));
+        }
+        if !col_in.is_empty() {
+            params.insert("columnInput".into(), json!(col_in));
+        }
+        match app.run("data.dataTable", Json::Object(params)) {
+            Ok(r) => {
+                let cells = r["cells"].as_u64().unwrap_or(0);
+                let mode = r["mode"].as_str().unwrap_or("table");
+                app.toast = Some((format!("Data Table calculated ({cells} cells, {mode} input)."), crate::now_ms()));
+            }
+            Err(e) => app.message = Some(("Data Table".into(), crate::clean_error(&e))),
+        }
+    }
+}
+
 /// The fields of one Analysis ToolPak tool's form (input and options; output is drawn apart).
 fn toolpak_fields(tool: &str, values: &Map<String, Json>) -> Vec<Field> {
     use Field::*;

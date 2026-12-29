@@ -1753,7 +1753,7 @@ fn ref_field(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, ed: &mut Editor, (
                 d.values.insert(key.clone(), json!(a));
                 ed.dirty = true;
             }
-            let menu = ui.button("▾").on_hover_text("Tokens");
+            let menu = crate::widgets::icon_button(ui, crate::icons::Icon::Chevron, Tokens::get(ui.ctx()).text_dim, "Tokens", vec2(22.0, 22.0));
             egui::Popup::menu(&menu).show(|ui| {
                 ui.set_max_height(300.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {

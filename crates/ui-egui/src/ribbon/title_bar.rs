@@ -36,6 +36,10 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
     let ch = TITLE_CONTROL_H;
     egui::Panel::top("title_bar").exact_size(TITLE_BAR_H).frame(egui::Frame::NONE.fill(t.window)).show(ui, |ui| {
         let rect = ui.max_rect();
+        // GridStrike architectural top hairline: subtle emerald rail with Strike Orange emblem lead-in.
+        let lead = (rect.left() + 44.0).min(rect.right());
+        ui.painter().rect_filled(egui::Rect::from_min_max(rect.left_top(), pos2(rect.right(), rect.top() + 2.0)), 0.0, t.accent);
+        ui.painter().rect_filled(egui::Rect::from_min_max(rect.left_top(), pos2(lead, rect.top() + 2.0)), 0.0, t.strike_accent);
         // Dragging the empty title area moves the window.
         let bg = ui.interact(rect, ui.scope_id().with("drag_title"), Sense::click_and_drag());
         if bg.drag_started() {
@@ -47,14 +51,29 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
         }
         ui.horizontal_centered(|ui| {
             ui.add_space(TITLE_LEFT_PAD);
+            // GridStrike geometric 2×2 emblem mark.
+            let (mark, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
+            let cell = 7.0;
+            let gap = 2.0;
+            let ox = mark.center().x - cell - gap * 0.5;
+            let oy = mark.center().y - cell - gap * 0.5;
+            ui.painter().rect_filled(egui::Rect::from_min_size(pos2(ox, oy), vec2(cell, cell)), 1.5, t.accent);
+            ui.painter().rect_filled(egui::Rect::from_min_size(pos2(ox + cell + gap, oy), vec2(cell, cell)), 1.5, t.strike_accent);
+            ui.painter().rect_filled(egui::Rect::from_min_size(pos2(ox, oy + cell + gap), vec2(cell, cell)), 1.5, t.accent_dark);
+            ui.painter().rect_filled(egui::Rect::from_min_size(pos2(ox + cell + gap, oy + cell + gap), vec2(cell, cell)), 1.5, t.accent);
+            ui.add_space(6.0);
             // AutoSave toggle (saves after each change when the workbook has a file).
-            ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));
+            let autosave_lbl = ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));
             let on = app.ui.autosave;
             let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
             ui.painter().rect_filled(r, 8.0, if on { t.accent } else { Color32::TRANSPARENT });
             ui.painter().rect_stroke(r, 8.0, Stroke::new(1.0, if on { t.accent } else { t.text_dim }), StrokeKind::Inside);
+            if resp.has_focus() {
+                ui.painter().rect_stroke(r.expand(1.5), 9.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
+            }
             let knob = if on { pos2(r.right() - 8.0, r.center().y) } else { pos2(r.left() + 8.0, r.center().y) };
             ui.painter().circle_filled(knob, 5.0, if on { t.on_accent } else { t.text_dim });
+            let resp = resp.labelled_by(autosave_lbl.id);
             if resp.on_hover_text(app.ui.language.tr("AutoSave: save after every change (workbooks saved to a file)")).clicked() {
                 app.toggle_autosave();
             }
@@ -197,6 +216,9 @@ fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
 /// Paint the workbook title centred on `center`, truncated with "…" to `max_w`. The unsaved
 /// marker stays visible however short the title gets.
 fn paint_title(ui: &Ui, center: egui::Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
+    if max_w < 18.0 {
+        return;
+    }
     let (galley, dot) = title_galleys(ui.painter(), title, dirty, max_w, color);
     let dot_w = dot.as_ref().map_or(0.0, |g| g.size().x);
     let w = galley.size().x + dot_w;
@@ -243,7 +265,7 @@ pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
                         r,
                         0.0,
                         if kind == "close" {
-                            egui::Color32::from_rgb(0xC4, 0x2B, 0x1C)
+                            t.danger
                         } else if resp.is_pointer_button_down_on() {
                             t.pressed
                         } else {
@@ -251,9 +273,13 @@ pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
                         },
                     );
                 }
+                if resp.has_focus() {
+                    ui.painter().rect_stroke(r.shrink(1.5), 2.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+                }
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
                 let m = r.center();
-                let stroke = egui::Stroke::new(1.0, if kind == "close" && hot { egui::Color32::WHITE } else { t.text });
+                let close_ink = theme::ink_on(t.danger);
+                let stroke = egui::Stroke::new(1.0, if kind == "close" && hot { close_ink } else { t.text });
                 match kind {
                     "minimize" => {
                         ui.painter().line_segment([egui::pos2(m.x - 5.0, m.y), egui::pos2(m.x + 5.0, m.y)], stroke);

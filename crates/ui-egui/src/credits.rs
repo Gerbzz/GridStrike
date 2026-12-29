@@ -230,7 +230,8 @@ pub fn contributors_ui(ui: &mut egui::Ui) {
                 }
             }
         });
-        if ui.button(if v.ascending { "▲" } else { "▼" }).on_hover_text("Reverse the order").clicked() {
+        let order_icon = if v.ascending { crate::icons::Icon::ChevronUp } else { crate::icons::Icon::Chevron };
+        if crate::widgets::icon_button(ui, order_icon, crate::theme::Tokens::get(ui.ctx()).text, "Reverse the order", egui::vec2(24.0, 22.0)).clicked() {
             v.ascending = !v.ascending;
         }
         ui.separator();

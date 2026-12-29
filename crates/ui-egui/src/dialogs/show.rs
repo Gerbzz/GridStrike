@@ -1,5 +1,5 @@
 use super::about::about;
-use super::analysis::{analysis_toolpak, cancel_solver_options, goal_seek, in_solver_options, solver, solver_results};
+use super::analysis::{analysis_toolpak, cancel_solver_options, data_table, goal_seek, in_solver_options, scenario_manager, solver, solver_results};
 use super::charts::{recommended_charts, select_data};
 use super::command_search::command_search;
 use super::cond_format_rules::manage_rules;
@@ -8,6 +8,7 @@ use super::find::{find, go_to};
 use super::format_cells::format_cells;
 use super::function_arguments::function_arguments;
 use super::insert_function::insert_function;
+use super::inspect;
 use super::names::{name_manager, paste_name};
 use super::paste::{paste_special, paste_special_shortcuts};
 use super::ref_edit::{RefLabel, SHEET_DELETED, end_pick, home_sheet_deleted, place_window, ref_edit, window_shown};
@@ -148,6 +149,16 @@ pub(crate) fn build_params(d: &Dialog) -> Json {
                 }
             }
         }
+        "headerFooter" => {
+            if let Some(m) = v.as_object_mut() {
+                m.remove("_hfSlot");
+            }
+        }
+        "unhideSheet" => {
+            if let Some(m) = v.as_object_mut() {
+                m.remove("hiddenSheets");
+            }
+        }
         _ => {}
     }
     v
@@ -203,29 +214,41 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
     let mut open = true;
     let mut win_open = true;
     let mut confirm = false;
-    let width = match d.name.as_str() {
+    let preferred_width: f32 = match d.name.as_str() {
         "formatCells" => 560.0,
-        "about" => 820.0,
+        "about" => 760.0,
         "insertFunction" | "functionArguments" | "commandSearch" | "nameManager" | "manageRules" | "newFormattingRule" | "journal" | "agents"
-        | "equation" => 520.0,
-        "macros" => 480.0,
+        | "equation" | "shortcuts" | "errorChecking" | "evaluateFormula" | "accessibility" | "headerFooter" => 520.0,
+        "macros" | "scenarioManager" | "statistics" => 480.0,
         "recommendedCharts" => 600.0,
-        "analysisToolPak" => 420.0,
+        "analysisToolPak" | "dataTable" => 430.0,
         "solver" => 460.0,
         "assignAction" => 440.0,
         "zoom" => 220.0,
         "pasteSpecial" => 480.0,
-        _ => 380.0,
+        _ => 390.0,
     };
+    let screen = ctx.content_rect();
+    let safe_screen = egui::Rect::from_min_max(
+        egui::pos2(screen.left() + 8.0, (screen.top() + 40.0).min(screen.bottom() - 120.0)),
+        egui::pos2(screen.right() - 8.0, screen.bottom() - 8.0),
+    );
+    let max_dialog_w = (safe_screen.width() - 16.0).max(220.0);
+    let max_dialog_h = (safe_screen.height() - 16.0).max(200.0);
+    let width = preferred_width.min(max_dialog_w);
     let window_id = egui::Id::unique("dialog").with(&d.name);
     let window = egui::Window::new(app.ui.language.tr(&d.title))
         .id(window_id)
         .collapsible(false)
         .resizable(false)
         .default_width(width)
+        .min_width(width)
+        .max_width(width)
+        .max_height(max_dialog_h)
+        .constrain_to(safe_screen)
         // A default position, not an anchor: egui anchors can't be dragged, and dialogs move by their title bar.
         .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(ctx.content_rect().center() + vec2(0.0, -40.0))
+        .default_pos(safe_screen.center())
         .open(&mut win_open);
     let window = match d.name.as_str() {
         "insertPicture" => window.default_height(240.0),
@@ -240,7 +263,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 ref_edit(app, ui, &mut d, key, RefLabel::Named(&title), (width - 40.0).min(380.0));
                 return;
             }
-            ui.set_min_width(width - 20.0);
+            ui.set_min_width((width - 24.0).max(180.0));
+            ui.set_max_width((width - 16.0).max(200.0));
             match d.name.as_str() {
                 "formatCells" => format_cells(app, ui, &mut d, &mut confirm),
                 "dataValidation" => data_validation_form(app, ui, &mut d, &mut confirm, &mut open),
@@ -259,6 +283,8 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "selectData" => select_data(app, ui, &mut d, &mut confirm, &mut open),
                 "commandSearch" => command_search(app, ui, &mut d, &mut confirm),
                 "goalSeek" => goal_seek(app, ui, &mut d, &mut confirm, &mut open),
+                "scenarioManager" => scenario_manager(app, ui, &mut d, &mut open),
+                "dataTable" => data_table(app, ui, &mut d, &mut confirm, &mut open),
                 "equation" => crate::equation::editor(app, ui, &mut d, &mut confirm, &mut open),
                 "pasteSpecial" => paste_special(app, ui, &mut d, &mut confirm, &mut open),
                 "analysisToolPak" => analysis_toolpak(app, ui, &mut d, &mut confirm, &mut open),
@@ -268,33 +294,21 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "assignAction" => crate::control_ui::assign_dialog(app, ui, &mut d, &mut open),
                 "formatControl" => crate::control_ui::format_dialog(app, ui, &mut d, &mut open),
                 "controlQuestion" => crate::control_ui::question_dialog(app, ui, &mut d, &mut open),
-                "agents" => {
-                    ui.label("GridStrike is fully drivable by agents. Every menu item, button and gesture is a command:");
-                    ui.add_space(4.0);
-                    ui.monospace("gridstrike --control 7979        # JSON-lines control channel\ngridcraft-cli mcp --connect 7979   # MCP bridged to this window\ngridcraft-cli mcp                   # headless MCP server");
-                    ui.add_space(4.0);
-                    ui.label(format!("{} engine commands are available. See docs/mcp.md and docs/control-protocol.md.", gridcraft_engine::command_specs().len()));
-                }
+                "agents" => inspect::agents(app, ui, &mut open),
                 "about" => about(ui, &mut d),
-                "journal" => {
-                    egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
-                        for (id, p) in app.session.journal.iter().rev().take(500) {
-                            ui.monospace(format!("{id} {p}"));
-                        }
-                    });
-                }
+                "journal" => inspect::journal(app, ui, &mut d, &mut open),
+                "shortcuts" => inspect::shortcuts(app, ui, &mut d, &mut open),
                 "macros" => crate::macro_ui::macros_dialog(app, ui, &mut d, &mut open),
                 "recordMacro" => crate::macro_ui::record_dialog(app, ui, &mut d, &mut open),
-                "statistics" | "accessibility" | "errorChecking" | "evaluateFormula" | "comments" => {
-                    let r = if d.name == "comments" {
-                        app.session.active().and_then(|doc| doc.wb.active().map(|s| json!(s.comments.iter().map(|(c, m)| json!({"cell": c.a1(), "author": m.author, "text": m.text})).collect::<Vec<_>>())))
-                    } else {
-                        d.result.clone()
-                    };
-                    egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
-                        ui.monospace(serde_json::to_string_pretty(&r.unwrap_or(Json::Null)).unwrap_or_default());
-                    });
-                }
+                "statistics" => inspect::statistics(app, ui, &mut d, &mut open),
+                "accessibility" => inspect::accessibility(app, ui, &mut d, &mut open),
+                "errorChecking" => inspect::error_checking(app, ui, &mut d, &mut open),
+                "evaluateFormula" => inspect::evaluate_formula(app, ui, &mut d, &mut open),
+                "moveSheet" => inspect::move_sheet(app, ui, &mut d, &mut confirm, &mut open),
+                "unhideSheet" => inspect::unhide_sheet(app, ui, &mut d, &mut confirm, &mut open),
+                "headerFooter" => inspect::header_footer(ui, &mut d, &mut confirm, &mut open),
+                "forecastSheet" => inspect::forecast_sheet(ui, &mut d, &mut confirm, &mut open),
+                "protectSheet" => inspect::protect_sheet(ui, &mut d, &mut confirm, &mut open),
                 "insertPicture" => {
                     // A private inbox dies with this dialog; late browser results
                     // cannot affect a later picture choice or another workbook.
@@ -421,7 +435,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                         for (label, answer) in [
                             ("Cancel", crate::SaveLossAnswer::Cancel),
                             ("Save Anyway", crate::SaveLossAnswer::Anyway),
-                            ("Save as GridCraft Workbook…", crate::SaveLossAnswer::Json),
+                            ("Save as GridStrike Workbook…", crate::SaveLossAnswer::Json),
                         ] {
                             if answer == crate::SaveLossAnswer::Json && pending.as_ref().is_some_and(|p| !p.losses.offers_native_alternative()) {
                                 continue;

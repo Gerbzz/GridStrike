@@ -55,7 +55,7 @@ fn tip_text(ui: &Ui, tip: &str) -> String {
     if text.chars().any(|c| theme::symbol_fallback(c).is_some()) { theme::available_text(ui, &text) } else { text }
 }
 
-/// A flat square icon button with hover highlight and tooltip.
+/// A flat square icon button with hover highlight, keyboard focus ring and tooltip.
 pub fn icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, size: egui::Vec2) -> Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let t = Tokens::get(ui.ctx());
@@ -63,6 +63,9 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, color: Color32, tip: &str, size: egu
         ui.painter().rect_filled(rect, 4.0, t.pressed);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
+    }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
     }
     icons::paint(ui.painter(), Rect::from_center_size(rect.center(), vec2(16.0, 16.0)), icon, color);
     resp.on_hover_text(tip_text(ui, tip))
@@ -82,7 +85,7 @@ pub fn glyph_button(ui: &mut Ui, ch: char, tip: &str) -> Response {
     ui.button(label).on_hover_text(tip_text(ui, tip))
 }
 
-/// A toggle-able small button (e.g. Bold) showing a checked state.
+/// A toggle-able small button (e.g. Bold) showing a checked state and keyboard focus ring.
 pub fn toggle_button(ui: &mut Ui, icon: Icon, on: bool, tip: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(26.0, 24.0), Sense::click());
     let t = Tokens::get(ui.ctx());
@@ -92,7 +95,13 @@ pub fn toggle_button(ui: &mut Ui, icon: Icon, on: bool, tip: &str) -> Response {
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+    }
     icons::paint(ui.painter(), Rect::from_center_size(rect.center(), vec2(16.0, 16.0)), icon, t.text);
+    let enabled = ui.is_enabled();
+    let name = tr(ui, tip);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, enabled, on, name));
     resp.on_hover_text(tip_text(ui, tip))
 }
 
@@ -106,6 +115,9 @@ pub fn big_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, dropdown: boo
         ui.painter().rect_filled(rect, 5.0, t.pressed);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 5.0, t.hover);
+    }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(1.0), 5.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
     }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.center().x, rect.top() + 21.0), vec2(30.0, 30.0)), icon, t.text);
     paint_big_label(ui, rect, &lines, dropdown);
@@ -203,6 +215,9 @@ pub fn small_button_accent(ui: &mut Ui, icon: Icon, accent: Option<Color32>, lab
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
     }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+    }
     icons::paint_accent(ui.painter(), Rect::from_center_size(pos2(rect.left() + 12.0, rect.center().y), vec2(16.0, 16.0)), icon, t.text, accent);
     if !label.is_empty() {
         ui.painter().text(pos2(rect.left() + 24.0, rect.center().y), Align2::LEFT_CENTER, label, font, t.text);
@@ -235,6 +250,9 @@ pub fn small_toggle_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str, on: 
         ui.painter().rect_stroke(rect, 4.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
     } else if resp.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
+    }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
     }
     let color = if ui.is_enabled() { t.text } else { t.text_disabled };
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 12.0, rect.center().y), vec2(16.0, 16.0)), icon, color);
@@ -270,10 +288,19 @@ pub fn split_button_with_icon(
         let enabled = ui.is_enabled();
         let name = format!("{}: {state}", tr(ui, tip).replace('\n', " "));
         m.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name));
+    } else {
+        let enabled = ui.is_enabled();
+        let name = tr(ui, tip).replace('\n', " ");
+        m.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &name));
     }
     if m.hovered() || a.hovered() {
         ui.painter().rect_filled(rect, 4.0, t.hover);
         ui.painter().line_segment([pos2(main.right(), rect.top() + 3.0), pos2(main.right(), rect.bottom() - 3.0)], Stroke::new(1.0, t.separator));
+    }
+    for (part, r) in [(&m, main), (&a, arrow)] {
+        if part.has_focus() {
+            ui.painter().rect_stroke(r.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        }
     }
     paint_icon(ui.painter(), Rect::from_center_size(main.center() - vec2(0.0, 2.0), vec2(16.0, 16.0)), t.text);
     if let Some(c) = accent {
@@ -308,6 +335,11 @@ pub fn small_split_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str) -> (R
         }
         ui.painter().line_segment([pos2(main.right(), rect.top() + 3.0), pos2(main.right(), rect.bottom() - 3.0)], Stroke::new(1.0, t.separator));
     }
+    for (part, r) in [(&m, main), (&a, arrow)] {
+        if part.has_focus() {
+            ui.painter().rect_stroke(r.shrink(0.5), 4.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+        }
+    }
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.left() + 12.0, rect.center().y), vec2(16.0, 16.0)), icon, t.text);
     ui.painter().text(pos2(rect.left() + 24.0, rect.center().y), Align2::LEFT_CENTER, label, font, t.text);
     icons::paint(ui.painter(), Rect::from_center_size(pos2(arrow.center().x, rect.center().y + 1.0), vec2(10.0, 10.0)), Icon::Chevron, t.text_dim);
@@ -318,10 +350,18 @@ pub fn small_split_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str) -> (R
 /// A one-line text field for a value stored in the workbook, which callers reload every frame. The text being typed is
 /// kept in egui memory until the field loses focus, then returned to commit (`None` when Escape cancels the edit).
 pub fn committed_text(ui: &mut Ui, id: egui::Id, current: &str, width: Option<f32>) -> Option<String> {
+    committed_text_labeled(ui, id, current, width, "")
+}
+
+/// Like [`committed_text`], attaching an explicit AccessKit accessible name when `label` is non-empty.
+pub fn committed_text_labeled(ui: &mut Ui, id: egui::Id, current: &str, width: Option<f32>, label: &str) -> Option<String> {
     let width = width.unwrap_or(ui.spacing().text_edit_width);
     let draft = id.with("draft");
     let mut text = ui.data_mut(|d| d.get_temp::<String>(draft)).unwrap_or_else(|| current.to_string());
-    let r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(width));
+    let mut r = ui.add(egui::TextEdit::singleline(&mut text).id(id).desired_width(width));
+    if !label.is_empty() {
+        r = r.accessible_name(label);
+    }
     if r.lost_focus() {
         ui.data_mut(|d| d.remove::<String>(draft));
         return (!crate::framework::escape_pressed(ui.ctx())).then_some(text);
@@ -573,7 +613,7 @@ fn palette(ui: &mut Ui, theme_colors: &[u32; 12], none_label: &str, more_colors:
             let c = m.hsva.to_srgb();
             let (sw, _) = ui.allocate_exact_size(vec2(36.0, 18.0), Sense::hover());
             ui.painter().rect_filled(sw, 1.0, Color32::from_rgb(c[0], c[1], c[2]));
-            ui.painter().rect_stroke(sw, 1.0, Stroke::new(1.0, Color32::from_gray(160)), StrokeKind::Inside);
+            ui.painter().rect_stroke(sw, 1.0, Stroke::new(1.0, Tokens::get(ui.ctx()).input_border), StrokeKind::Inside);
             ui.label(egui::RichText::new("New").small());
         });
         ui.horizontal(|ui| {

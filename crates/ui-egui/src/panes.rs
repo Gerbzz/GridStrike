@@ -24,11 +24,12 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let panel = egui::Panel::right("task_pane").default_size(300.0).max_size(max).resizable(true);
     panel.frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(10)).show(ui, |ui| {
         ui.horizontal(|ui| {
+            let lang = app.ui.language;
             let title = match pane.as_str() {
-                "comments" => "Comments",
-                "watch" => "Watch Window",
-                "selection" => "Selection",
-                "formatChart" => "Format Chart Area",
+                "comments" => lang.tr("Comments"),
+                "watch" => lang.tr("Watch Window"),
+                "selection" => lang.tr("Selection"),
+                "formatChart" => lang.tr("Format Chart Area"),
                 _ => "",
             };
             ui.label(egui::RichText::new(title).font(theme::ui_bold(15.0)));
@@ -83,7 +84,10 @@ fn comments(app: &mut SheetApp, ui: &mut Ui) {
                     });
                     ui.label(text);
                     for (a, txt) in replies {
-                        ui.label(egui::RichText::new(format!("↳ {a}: {txt}")).color(t.text));
+                        ui.horizontal(|ui| {
+                            ui.add_space(10.0);
+                            ui.label(egui::RichText::new(format!("{a}: {txt}")).color(t.text_dim));
+                        });
                     }
                 };
                 for thread in &c.other_threads {
@@ -168,10 +172,12 @@ fn watch(app: &mut SheetApp, ui: &mut Ui) {
 
 /// Lists the sheet's objects and dispatches select, bring-forward, send-backward and delete.
 fn selection(app: &mut SheetApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
     let list = app.session.run("arrange.selectionPane", json!({})).unwrap_or(Json::Null);
     let items = list.as_array().cloned().unwrap_or_default();
     if items.is_empty() {
-        ui.label(egui::RichText::new("There are no shapes, pictures or charts on this sheet.").italics());
+        ui.label(egui::RichText::new(lang.tr("There are no shapes, pictures or charts on this sheet.")).italics().color(t.text_dim));
     }
     for it in items.iter().rev() {
         let kind = it["kind"].as_str().unwrap_or("").to_string();
@@ -182,13 +188,13 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
             if ui.selectable_label(sel, it["name"].as_str().unwrap_or("")).clicked() {
                 app.selected_object = obj;
             }
-            if ui.small_button("▲").on_hover_text("Bring Forward").clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::ChevronUp, t.text_dim, "Bring Forward", vec2(20.0, 20.0)).clicked() {
                 app.run_or_alert("arrange.bringForward", json!({"kind": kind, "id": id}));
             }
-            if ui.small_button("▼").on_hover_text("Send Backward").clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::Chevron, t.text_dim, "Send Backward", vec2(20.0, 20.0)).clicked() {
                 app.run_or_alert("arrange.sendBackward", json!({"kind": kind, "id": id}));
             }
-            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, Tokens::get(ui.ctx()).text_dim, "Delete", vec2(18.0, 18.0)).clicked() {
+            if crate::widgets::icon_button(ui, crate::icons::Icon::Close, t.text_dim, "Delete", vec2(20.0, 20.0)).clicked() {
                 app.run_or_alert("object.delete", json!({"kind": kind, "id": id}));
             }
         });
@@ -197,23 +203,24 @@ fn selection(app: &mut SheetApp, ui: &mut Ui) {
 
 /// Draws the chart format pane: title, type, legend, elements/axis titles, series colors, palettes/layouts and size.
 fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    let lang = crate::i18n::current(ui.ctx());
     let Some(id) = app.selected_chart() else {
-        ui.label(egui::RichText::new("Select a chart to format it.").italics());
+        ui.label(egui::RichText::new(lang.tr("Select a chart to format it.")).italics().color(t.text_dim));
         return;
     };
     let Some(chart) = app.session.active().and_then(|d| d.wb.active().and_then(|s| s.charts.iter().find(|c| c.id == id).cloned())) else {
-        ui.label("The chart no longer exists.");
+        ui.label(lang.tr("The chart no longer exists."));
         return;
     };
     let theme = app.session.active().map(|d| d.wb.theme.clone()).unwrap_or_default();
-    let lang = crate::i18n::current(ui.ctx());
-    ui.collapsing("Chart Title", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Chart Title")).default_open(true).show(ui, |ui| {
         let field = egui::Id::unique(("gridcraft.chart_title", id));
-        if let Some(title) = crate::widgets::committed_text(ui, field, chart.title.as_deref().unwrap_or(""), None) {
+        if let Some(title) = crate::widgets::committed_text_labeled(ui, field, chart.title.as_deref().unwrap_or(""), None, lang.tr("Chart Title")) {
             app.run_or_alert("chart.set", json!({"chart": id, "title": title}));
         }
     });
-    ui.collapsing("Chart Type", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Chart Type")).default_open(true).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             for (l, k, s) in [
                 ("Column", "column", ""),
@@ -236,7 +243,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
                 ("Pareto", "pareto", ""),
             ] {
                 let cur = chart.kind == gridcraft_engine::cmd::insert::chart_kind(k, s);
-                if ui.selectable_label(cur, l).clicked() {
+                if ui.selectable_label(cur, lang.tr(l)).clicked() {
                     app.run_or_alert("chart.set", json!({"chart": id, "type": k, "subtype": s}));
                 }
             }
@@ -256,48 +263,48 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             }
         }
     });
-    ui.collapsing("Legend", |ui| {
-        ui.horizontal(|ui| {
+    egui::CollapsingHeader::new(lang.tr("Legend")).default_open(true).show(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
             for (l, v) in [("None", "none"), ("Bottom", "bottom"), ("Top", "top"), ("Left", "left"), ("Right", "right")] {
                 let cur = format!("{:?}", chart.legend).eq_ignore_ascii_case(v);
-                if ui.selectable_label(cur, l).clicked() {
+                if ui.selectable_label(cur, lang.tr(l)).clicked() {
                     app.run_or_alert("chart.set", json!({"chart": id, "legend": v}));
                 }
             }
         });
     });
-    ui.collapsing("Elements", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Elements")).default_open(false).show(ui, |ui| {
         let mut dl = chart.data_labels;
-        if ui.checkbox(&mut dl, "Data Labels").changed() {
+        if ui.checkbox(&mut dl, lang.tr("Data Labels")).changed() {
             app.run_or_alert("chart.set", json!({"chart": id, "dataLabels": dl}));
         }
         let mut gl = chart.gridlines;
-        if ui.checkbox(&mut gl, "Gridlines").changed() {
+        if ui.checkbox(&mut gl, lang.tr("Gridlines")).changed() {
             app.run_or_alert("chart.set", json!({"chart": id, "gridlines": gl}));
         }
         ui.horizontal(|ui| {
-            ui.label("Horizontal axis title:");
+            ui.label(lang.tr("Horizontal axis title:"));
             let field = egui::Id::unique(("gridcraft.chart_x_title", id));
-            if let Some(xt) = crate::widgets::committed_text(ui, field, chart.x_title.as_deref().unwrap_or(""), None) {
+            if let Some(xt) = crate::widgets::committed_text_labeled(ui, field, chart.x_title.as_deref().unwrap_or(""), None, lang.tr("Horizontal axis title")) {
                 app.run_or_alert("chart.set", json!({"chart": id, "xTitle": if xt.is_empty() { Json::Null } else { json!(xt) }}));
             }
         });
         ui.horizontal(|ui| {
-            ui.label("Vertical axis title:");
+            ui.label(lang.tr("Vertical axis title:"));
             let field = egui::Id::unique(("gridcraft.chart_y_title", id));
-            if let Some(yt) = crate::widgets::committed_text(ui, field, chart.y_title.as_deref().unwrap_or(""), None) {
+            if let Some(yt) = crate::widgets::committed_text_labeled(ui, field, chart.y_title.as_deref().unwrap_or(""), None, lang.tr("Vertical axis title")) {
                 app.run_or_alert("chart.set", json!({"chart": id, "yTitle": if yt.is_empty() { Json::Null } else { json!(yt) }}));
             }
         });
     });
-    ui.collapsing("Data Table", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Data Table")).default_open(false).show(ui, |ui| {
         let supported = chart.supports_data_table();
         let mut on = chart.data_table.is_some();
-        if ui.add_enabled(supported, egui::Checkbox::new(&mut on, "Show Data Table")).changed() {
+        if ui.add_enabled(supported, egui::Checkbox::new(&mut on, lang.tr("Show Data Table"))).changed() {
             app.run_or_alert("chart.set", json!({"chart": id, "dataTable": on}));
         }
         if !supported {
-            ui.label("Available for column, bar, line, area and compatible combo charts.");
+            ui.label(lang.tr("Available for column, bar, line, area and compatible combo charts."));
         }
         if let Some(table) = &chart.data_table {
             for (label, key, mut value) in [
@@ -306,25 +313,25 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
                 ("Vertical Borders", "dataTableVerticalBorder", table.vertical_border),
                 ("Outline", "dataTableOutline", table.outline),
             ] {
-                if ui.checkbox(&mut value, label).changed() {
+                if ui.checkbox(&mut value, lang.tr(label)).changed() {
                     app.run_or_alert("chart.set", json!({"chart": id, key: value}));
                 }
             }
         }
     });
-    ui.collapsing("Series", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Series")).default_open(false).show(ui, |ui| {
         let data = app.session.active().map(|d| gridcraft_chart::resolve(&d.wb, d.wb.active_sheet(), &chart));
         for (i, s) in chart.series.iter().enumerate() {
             let name = data.as_ref().and_then(|d| d.series.get(i)).map(|x| x.name.clone()).unwrap_or_else(|| format!("Series {}", i + 1));
             let col =
-                data.as_ref().and_then(|d| d.series.get(i)).map(|x| Color32::from_rgb(x.color[0], x.color[1], x.color[2])).unwrap_or(Color32::GRAY);
+                data.as_ref().and_then(|d| d.series.get(i)).map(|x| Color32::from_rgb(x.color[0], x.color[1], x.color[2])).unwrap_or(t.text_dim);
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(vec2(14.0, 14.0), egui::Sense::hover());
                 ui.painter().rect_filled(r, 2.0, col);
                 ui.label(&name);
-                ui.label(egui::RichText::new(&s.values).small().color(crate::theme::Tokens::get(ui.ctx()).text_dim));
-                ui.menu_button("Fill…", |ui| {
-                    if let Some(c) = crate::widgets::color_palette_fixed(ui, &theme.colors, "Automatic") {
+                ui.label(egui::RichText::new(&s.values).small().color(t.text_dim));
+                ui.menu_button(lang.tr("Fill…"), |ui| {
+                    if let Some(c) = crate::widgets::color_palette_fixed(ui, &theme.colors, lang.tr("Automatic")) {
                         app.run_or_alert(
                             "chart.formatSelection",
                             json!({"chart": id, "series": i, "color": if c == "none" { Json::Null } else { json!(c) }}),
@@ -335,23 +342,33 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             });
         }
     });
-    ui.collapsing("Colors & Layout", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Colors & Layout")).default_open(true).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            for p in ["colorful", "monochrome", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"] {
-                if ui.button(p).clicked() {
-                    app.run_or_alert("chart.changeColors", json!({"chart": id, "palette": p}));
+            for (token, label) in [
+                ("colorful", "Colorful"),
+                ("monochrome", "Monochrome"),
+                ("accent1", "Accent 1"),
+                ("accent2", "Accent 2"),
+                ("accent3", "Accent 3"),
+                ("accent4", "Accent 4"),
+                ("accent5", "Accent 5"),
+                ("accent6", "Accent 6"),
+            ] {
+                if ui.button(lang.tr(label)).clicked() {
+                    app.run_or_alert("chart.changeColors", json!({"chart": id, "palette": token}));
                 }
             }
         });
-        ui.horizontal(|ui| {
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
             for n in 1..=6 {
-                if ui.button(format!("Layout {n}")).clicked() {
+                if ui.button(format!("{} {n}", lang.tr("Layout"))).clicked() {
                     app.run_or_alert("chart.quickLayout", json!({"chart": id, "layout": n}));
                 }
             }
         });
     });
-    ui.collapsing("Size", |ui| {
+    egui::CollapsingHeader::new(lang.tr("Size")).default_open(false).show(ui, |ui| {
         // Keep the value being typed or dragged between frames; reloading it from the chart every frame threw the edit away.
         let draft = egui::Id::unique(("gridcraft.chart_size_draft", id));
         let current = (chart.anchor.width, chart.anchor.height);
