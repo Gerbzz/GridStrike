@@ -256,7 +256,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Paleta\nkomandi",
         "Agent\nControl" => "Kontrola\nagenta",
         "Action\nJournal" => "Dnevnik\nradnji",
-        "About\nGridCraft" => "O programu\nGridCraft",
+        "About\nGridStrike" => "O programu\nGridStrike",
         "Share" => "Deli",
         "Add Chart\nElement" => "Dodaj element\ngrafikona",
         "Change\nChart Type" => "Promeni\ntip grafikona",
@@ -377,7 +377,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Options" => "Opcije",
         "Account" => "Nalog",
         "Product Information" => "Informacije o proizvodu",
-        "About GridCraft" => "O programu GridCraft",
+        "About GridStrike" => "O programu GridStrike",
         "Version" => "Verzija",
         "Platform" => "Platforma",
         "Licence" => "Licenca",
@@ -493,8 +493,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Distinct Count" => "Broj različitih",
         "Summarize by Distinct Count" => "Sažmi po broju različitih",
         "A calculated field can't use Distinct Count." => "Izračunato polje ne može koristiti broj različitih.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Ova radna sveska ima zaokretnu tabelu sa poljem vrednosti „Broj različitih“. U .xlsx datoteci čuva se kao običan Broj uz oznaku koju čita samo GridCraft, pa ga Osveži u Excelu pretvara u običan broj."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Ova radna sveska ima zaokretnu tabelu sa poljem vrednosti „Broj različitih“. U .xlsx datoteci čuva se kao običan Broj uz oznaku koju čita samo GridStrike, pa ga Osveži u Excelu pretvara u običan broj."
         }
         "My list has headers" => "Moji podaci imaju zaglavlja",
         "Sort by" => "Sortiraj po",

@@ -86,7 +86,7 @@ pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
         app.open_dialog("journal", json!({}));
     }
     sep(ui);
-    let __k = big_button(ui, Icon::Book, "Keyboard\nShortcuts", "Keyboard shortcuts and quick-start guide (F1)", false);
+    let __k = big_button(ui, Icon::Keyboard, "Keyboard\nShortcuts", "Keyboard shortcuts and quick-start guide (F1)", false);
     control_keytip(app, ui, &__k, "shortcuts");
     if __k.clicked() {
         app.open_dialog("shortcuts", json!({}));

@@ -251,7 +251,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "명령\n팔레트",
         "Agent\nControl" => "에이전트\n제어",
         "Action\nJournal" => "작업\n기록",
-        "About\nGridCraft" => "GridCraft\n정보",
+        "About\nGridStrike" => "GridStrike\n정보",
         "Share" => "공유",
         "Add Chart\nElement" => "차트\n요소 추가",
         "Change\nChart Type" => "차트 종류\n변경",
@@ -384,7 +384,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Options" => "옵션",
         "Account" => "계정",
         "Product Information" => "제품 정보",
-        "About GridCraft" => "GridCraft 정보",
+        "About GridStrike" => "GridStrike 정보",
         "Version" => "버전",
         "Platform" => "플랫폼",
         "Licence" => "라이선스",
@@ -502,8 +502,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Distinct Count" => "고유 개수",
         "Summarize by Distinct Count" => "고유 개수로 요약",
         "A calculated field can't use Distinct Count." => "계산 필드에는 고유 개수를 사용할 수 없습니다.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "이 통합 문서에는 값 필드가 '고유 개수'인 피벗 테이블이 있습니다. .xlsx 파일에는 일반 개수와 GridCraft만 읽는 표식으로 저장되므로, Excel에서 새로 고치면 일반 개수로 바뀝니다."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "이 통합 문서에는 값 필드가 '고유 개수'인 피벗 테이블이 있습니다. .xlsx 파일에는 일반 개수와 GridStrike만 읽는 표식으로 저장되므로, Excel에서 새로 고치면 일반 개수로 바뀝니다."
         }
         "My list has headers" => "내 데이터에 머리글 표시",
         "Sort by" => "정렬 기준",

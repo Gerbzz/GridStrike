@@ -179,9 +179,28 @@ fn switch_windows(app: &mut SheetApp, ui: &mut Ui) {
     control_keytip(app, ui, &anchor, "view.switchWindows");
     let forced = std::mem::take(&mut app.open_switch_windows) | invoke(app, "view.switchWindows");
     egui::Popup::menu(&anchor).open_memory(popup_command(forced, anchor.clicked())).show(|ui| {
+        let t = Tokens::get(ui.ctx());
         for w in app.open_windows() {
-            let label = theme::available_text(ui, &format!("{}{}", if w.active { "✓ " } else { "    " }, w.label()));
-            if ui.add(egui::Button::selectable(w.active, label).min_size(vec2(220.0, 22.0))).clicked() {
+            let label = theme::available_text(ui, &w.label());
+            let (rect, resp) = ui.allocate_exact_size(vec2(220.0, 24.0), egui::Sense::click());
+            if resp.hovered() {
+                ui.painter().rect_filled(rect, 4.0, t.hover);
+            } else if w.active {
+                ui.painter().rect_filled(rect, 4.0, t.accent_soft);
+            }
+            if w.active {
+                let icon_r = Rect::from_center_size(pos2(rect.left() + 12.0, rect.center().y), vec2(12.0, 12.0));
+                crate::icons::paint(ui.painter(), icon_r, Icon::Check, t.accent);
+            }
+            ui.painter().text(
+                pos2(rect.left() + 24.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                &label,
+                if w.active { theme::ui_bold(12.5) } else { theme::ui_font(12.5) },
+                t.text,
+            );
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, w.active, &label));
+            if resp.clicked() {
                 act(app, "view.switchWindows", json!({"window": w.window}));
                 ui.close();
             }

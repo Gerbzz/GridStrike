@@ -250,7 +250,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Riquadro\ncomandi",
         "Agent\nControl" => "Controllo\nagenti",
         "Action\nJournal" => "Registro\nazioni",
-        "About\nGridCraft" => "Informazioni su\nGridCraft",
+        "About\nGridStrike" => "Informazioni su\nGridStrike",
         "Share" => "Condividi",
         "Add Chart\nElement" => "Aggiungi\nelemento grafico",
         "Change\nChart Type" => "Cambia tipo\ndi grafico",
@@ -494,7 +494,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Conditional Formatting Rules Manager" => "Gestione regole di formattazione condizionale",
         "Search Commands" => "Cerca comandi",
         "Agent Control" => "Controllo agenti",
-        "About GridCraft" => "Informazioni su GridCraft",
+        "About GridStrike" => "Informazioni su GridStrike",
         "Insert Chart" => "Inserisci grafico",
         "Select Data Source" => "Seleziona origine dati",
         "Action Journal" => "Registro azioni",
@@ -695,8 +695,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description (optional):" => "Descrizione (facoltativa):",
         "Fits inside the selected cell and moves with its content." => "Si adatta alla cella selezionata e si sposta insieme al suo contenuto.",
         "Choose a PNG or JPEG no larger than 16 MB." => "Scegli un file PNG o JPEG di dimensioni non superiori a 16 MB.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Questa cartella di lavoro contiene una tabella pivot con un campo valore «Conteggio distinto». Nel file .xlsx è salvato come Conteggio normale con un indicatore che legge solo GridCraft; Aggiorna in Excel lo trasforma in un conteggio normale."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Questa cartella di lavoro contiene una tabella pivot con un campo valore «Conteggio distinto». Nel file .xlsx è salvato come Conteggio normale con un indicatore che legge solo GridStrike; Aggiorna in Excel lo trasforma in un conteggio normale."
         }
         "About" => "Informazioni",
         "Contributors" => "Collaboratori",
@@ -942,7 +942,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Nascondi foglio",
         "Hierarchy & more" => "Gerarchia e altro",
         "Highlighter" => "Evidenziatore",
-        "How agents drive GridCraft (MCP / control channel)" => "Come gli agenti controllano GridCraft (MCP / canale di controllo)",
+        "How agents drive GridStrike (MCP / control channel)" => "Come gli agenti controllano GridStrike (MCP / canale di controllo)",
         "Import a text or CSV file" => "Importa un file di testo o CSV",
         "Insert Function" => "Inserisci funzione",
         "Insert Function (⇧F3)" => "Inserisci funzione (⇧F3)",

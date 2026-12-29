@@ -19,7 +19,9 @@
 #[path = "common/mod.rs"]
 mod common;
 
+use egui::accesskit::Role;
 use egui::{Shape, vec2};
+use egui_kittest::kittest::Queryable as _;
 use gridcraft_engine::Session;
 use gridcraft_engine::core::CellRef;
 use gridcraft_ui_egui::SheetApp;
@@ -284,7 +286,20 @@ fn e2e_zero_dead_controls_and_zero_raw_json_sweep() {
         assert!(h.state().message.is_none(), "dialog {dialog_name} raised unexpected alert: {:?}", h.state().message);
     }
 
-    // 5. Zero silent `Action::Pending` KeyTips remain in the compiled keytip table.
+    // 5. Error Checking > 'Trace Error' button must populate live trace arrows on the grid (not discard them).
+    h.state_mut().run("cell.set", json!({"cell": "L1", "input": "0"})).unwrap();
+    h.state_mut().run("cell.set", json!({"cell": "L2", "input": "=10/L1"})).unwrap();
+    h.state_mut().run("cell.set", json!({"cell": "L3", "input": "=L2+5"})).unwrap();
+    h.state_mut().open_dialog("errorChecking", json!({}));
+    h.run_steps(3);
+    assert!(h.state().grid.trace.is_none(), "no trace arrows before clicking Trace Error");
+    // Step to L3 (=L2+5) or trace from the current error cell; both L2 and L3 have formula precedents.
+    h.get_by_role_and_label(Role::Button, "Trace Error").click();
+    h.run_steps(3);
+    let trace = h.state().grid.trace.as_ref().expect("Error Checking > Trace Error must populate app.grid.trace");
+    assert!(!trace.arrows.is_empty(), "Error Checking > Trace Error must paint at least one arrow");
+
+    // 6. Zero silent `Action::Pending` KeyTips remain in the compiled keytip table.
     let pending: Vec<&str> =
         keytip_table::SEQUENCES.iter().filter_map(|(seq, entry)| matches!(entry, keytip_table::Entry::Finish(Action::Pending(_))).then_some(*seq)).collect();
     assert!(pending.is_empty(), "silent pending KeyTips still present: {pending:?}");

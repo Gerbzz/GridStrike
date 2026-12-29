@@ -185,15 +185,22 @@ pub(super) fn scenario_manager(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Di
                 egui::Frame::NONE
                     .fill(t.input_bg)
                     .corner_radius(4.0)
-                    .inner_margin(8.0)
+                    .inner_margin(10.0)
                     .stroke(egui::Stroke::new(1.0, t.input_border))
                     .show(ui, |ui| {
                         ui.set_min_size(vec2(260.0, 170.0));
+                        ui.set_max_width(260.0);
                         ui.with_layout(egui::Layout::top_down(egui::Align::LEFT), |ui| {
                             if scenarios.is_empty() {
                                 ui.label(egui::RichText::new("No scenarios defined yet.").strong().color(t.text));
                                 ui.add_space(4.0);
-                                ui.label(egui::RichText::new("Click Add… to capture a named set of input values and compare outcomes.").color(t.text_dim));
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new("Click Add… to capture a named set of input values and compare outcomes.")
+                                            .color(t.text_dim),
+                                    )
+                                    .wrap(),
+                                );
                             } else {
                                 d.list_index = d.list_index.min(scenarios.len().saturating_sub(1));
                                 egui::ScrollArea::vertical().max_height(166.0).show(ui, |ui| {

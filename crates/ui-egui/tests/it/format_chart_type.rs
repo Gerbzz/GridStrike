@@ -21,7 +21,7 @@ fn open_chart_type(t: &str, sub: &str) -> (Harness, u32) {
     h.state_mut().select_object_id(Some(id));
     h.state_mut().grid.pane = Some("formatChart".into());
     h.run_steps(2);
-    if h.query_all_by_role_and_label(Role::Button, "Stacked Column").next().is_none() {
+    if h.query_by_role_and_label(Role::ComboBox, "Family:").is_none() {
         h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").click();
         h.run_steps(2);
     }
@@ -32,15 +32,41 @@ fn kind(h: &Harness, id: u32) -> ChartKind {
     h.state().session.active().unwrap().wb.active().unwrap().charts.iter().find(|c| c.id == id).unwrap().kind
 }
 
+fn family_for(label: &str) -> &'static str {
+    match label {
+        "Column" | "Stacked Column" | "100% Stacked Column" => "Column",
+        "Bar" | "Stacked Bar" | "100% Stacked Bar" => "Bar",
+        "Line" | "Stacked Line" | "100% Stacked Line" | "100% Stacked Line with Markers" => "Line",
+        "Area" | "Stacked Area" | "100% Stacked Area" => "Area",
+        "Pie" | "Doughnut" => "Pie & Doughnut",
+        _ => "Scatter & Specialty",
+    }
+}
+
+fn select_family(h: &mut Harness, family: &str) {
+    let combo = h.get_by_role_and_label(Role::ComboBox, "Family:");
+    if combo.value().as_deref() == Some(family) {
+        return;
+    }
+    combo.click();
+    h.run_steps(2);
+    let left = h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").rect().left();
+    h.get_all_by_role_and_label(Role::Button, family).find(|n| n.rect().left() >= left - 40.0).unwrap().click();
+    h.run_steps(2);
+}
+
 /// Whether the pane's `label` button is drawn as the chart's current type. The pane sits on the
 /// right, past the Chart Type header's left edge; the ribbon's buttons are elsewhere.
 fn marked(h: &Harness, label: &str) -> bool {
     let left = h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").rect().left();
-    let button = h.get_all_by_role_and_label(Role::Button, label).find(|n| n.rect().left() >= left - 1.0).unwrap();
+    let Some(button) = h.query_all_by_role_and_label(Role::Button, label).find(|n| n.rect().left() >= left - 1.0) else {
+        return false;
+    };
     button.accesskit_node().toggled() == Some(Toggled::True)
 }
 
 fn click(h: &mut Harness, label: &str) {
+    select_family(h, family_for(label));
     let left = h.get_by_role_and_label(Role::DisclosureTriangle, "Chart Type").rect().left();
     h.get_all_by_role_and_label(Role::Button, label).find(|n| n.rect().left() >= left - 1.0).unwrap().click();
     h.run_steps(2);

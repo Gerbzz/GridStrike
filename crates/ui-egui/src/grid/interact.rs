@@ -917,7 +917,7 @@ fn handle_release(app: &mut SheetApp, input: &InteractionInput<'_>) {
                 let src = sel.current();
                 // Dropping on cells that hold data asks first, as in Excel.
                 if to != src.start {
-                    crate::macro_ui::call(app, "GridCraft", "range.move", json!({"range": src.a1(), "to": to.a1()}));
+                    crate::macro_ui::call(app, "GridStrike", "range.move", json!({"range": src.a1(), "to": to.a1()}));
                 }
             }
             Drag::ResizeCol { col, to: Some(w), .. } => {
@@ -954,7 +954,7 @@ fn handle_release(app: &mut SheetApp, input: &InteractionInput<'_>) {
             }
             Drag::MoveCols { source, before: Some(before) } => {
                 if let Err(e) = app.run("sheet.moveColumns", json!({"cols": source.a1(), "before": before})) {
-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
+                    app.message = Some(("GridStrike".into(), crate::clean_error(&e)));
                 }
             }
             _ => {}
@@ -974,7 +974,7 @@ fn format_painter_apply(app: &mut SheetApp, exact: bool) {
         if let Some(dest) = dest
             && let Err(e) = app.run("edit.formatPainter", json!({"apply": dest, "exact": exact}))
         {
-            app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
+            app.message = Some(("GridStrike".into(), crate::clean_error(&e)));
         }
     }
 }

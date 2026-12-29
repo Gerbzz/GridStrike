@@ -189,6 +189,8 @@ pub enum Icon {
     RunTo,
     /// Stop: a square.
     StopSquare,
+    /// Keyboard Shortcuts: a monochrome keyboard with keycaps and spacebar.
+    Keyboard,
 }
 
 struct G<'a> {
@@ -927,6 +929,16 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.line(&[(13.0, 3.0), (13.0, 9.0)], c, 1.1);
         }
         Icon::StopSquare => g.rect(3.0, 3.0, 10.0, 10.0, Some(pal.recording), None),
+        Icon::Keyboard => {
+            g.rect(1.5, 3.5, 13.0, 9.0, None, Some(c));
+            for x in [3.2, 5.4, 7.6, 9.8, 12.0] {
+                g.rect(x, 5.3, 1.3, 1.3, Some(c), None);
+            }
+            for x in [3.8, 6.0, 8.2, 10.4] {
+                g.rect(x, 7.6, 1.3, 1.3, Some(c), None);
+            }
+            g.rect(4.5, 10.0, 7.0, 1.2, Some(c), None);
+        }
     }
 }
 

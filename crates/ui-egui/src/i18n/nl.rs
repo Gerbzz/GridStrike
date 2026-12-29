@@ -257,7 +257,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Opdracht-\npalet",
         "Agent\nControl" => "Agent-\nbesturing",
         "Action\nJournal" => "Actie-\nlogboek",
-        "About\nGridCraft" => "Over\nGridCraft",
+        "About\nGridStrike" => "Over\nGridStrike",
         "Share" => "Delen",
         "Add Chart\nElement" => "Grafiekelement\ntoevoegen",
         "Change\nChart Type" => "Ander\ngrafiektype",
@@ -489,7 +489,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Blad verbergen",
         "Hierarchy & more" => "Hiërarchie en meer",
         "Highlighter" => "Markeerstift",
-        "How agents drive GridCraft (MCP / control channel)" => "Hoe agents GridCraft besturen (MCP / besturingskanaal)",
+        "How agents drive GridStrike (MCP / control channel)" => "Hoe agents GridStrike besturen (MCP / besturingskanaal)",
         "Import a text or CSV file" => "Een tekst- of CSV-bestand importeren",
         "Insert\nSlicer" => "Gegevensfilter\ninvoegen",
         "Insert Function (⇧F3)" => "Functie invoegen (⇧F3)",
@@ -570,8 +570,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show" => "Weergeven",
         "Collapse dialog" => "Dialoogvenster samenvouwen",
         "Expand dialog" => "Dialoogvenster uitvouwen",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Deze werkmap bevat een draaitabel met een waardeveld ‘Uniek aantal’. In het .xlsx-bestand wordt het opgeslagen als een gewoon Aantal met een markering die alleen GridCraft leest; Vernieuwen in Excel maakt er een gewoon aantal van."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Deze werkmap bevat een draaitabel met een waardeveld ‘Uniek aantal’. In het .xlsx-bestand wordt het opgeslagen als een gewoon Aantal met een markering die alleen GridStrike leest; Vernieuwen in Excel maakt er een gewoon aantal van."
         }
         "Distinct Count" => "Uniek aantal",
         "Summarize by Distinct Count" => "Samenvatten op Uniek aantal",

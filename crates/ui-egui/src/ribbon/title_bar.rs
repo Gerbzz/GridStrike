@@ -49,8 +49,14 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
         }
+        let compact = rect.width() < 700.0;
         ui.horizontal_centered(|ui| {
-            ui.add_space(TITLE_LEFT_PAD);
+            if compact {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                ui.add_space(6.0);
+            } else {
+                ui.add_space(TITLE_LEFT_PAD);
+            }
             // GridStrike geometric 2×2 emblem mark.
             let (mark, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
             let cell = 7.0;
@@ -99,22 +105,24 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             if undo.clicked() && can_undo {
                 app.run_or_alert("edit.undo", json!({}));
             }
-            let undo_list = icon_button(ui, Icon::Chevron, t.text_dim, "Undo list", vec2(14.0, ch));
-            egui::Popup::menu(&undo_list).show(|ui| {
-                let labels: Vec<String> = if can_undo {
-                    app.session.active().map(|d| d.undo.iter().rev().take(20).map(|e| e.label.clone()).collect()).unwrap_or_default()
-                } else {
-                    Vec::new()
-                };
-                if labels.is_empty() {
-                    ui.label("Can't Undo");
-                }
-                for (i, l) in labels.iter().enumerate() {
-                    if ui.button(format!("Undo {l}")).clicked() {
-                        app.run_or_alert("edit.undo", json!({"steps": i + 1}));
+            if !compact {
+                let undo_list = icon_button(ui, Icon::Chevron, t.text_dim, "Undo list", vec2(14.0, ch));
+                egui::Popup::menu(&undo_list).show(|ui| {
+                    let labels: Vec<String> = if can_undo {
+                        app.session.active().map(|d| d.undo.iter().rev().take(20).map(|e| e.label.clone()).collect()).unwrap_or_default()
+                    } else {
+                        Vec::new()
+                    };
+                    if labels.is_empty() {
+                        ui.label("Can't Undo");
                     }
-                }
-            });
+                    for (i, l) in labels.iter().enumerate() {
+                        if ui.button(format!("Undo {l}")).clicked() {
+                            app.run_or_alert("edit.undo", json!({"steps": i + 1}));
+                        }
+                    }
+                });
+            }
             let redo = icon_button(ui, Icon::Redo, if can_redo { t.text_dim } else { t.text_disabled }, "Redo", vec2(26.0, ch));
             redo.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can_redo, "Redo"));
             if redo.clicked() && can_redo {

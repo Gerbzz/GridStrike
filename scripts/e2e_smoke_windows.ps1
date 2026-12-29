@@ -139,8 +139,8 @@ try {
     $proc = Start-Process -FilePath $exe -ArgumentList $argString -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru
     $env:GRIDCRAFT_NO_PREFS = $prevNoPrefs
 
-    # Wait up to 20s for loopback control port to accept connections.
-    $deadline = (Get-Date).AddSeconds(20)
+    # Wait up to 45s for loopback control port to accept connections (covers Windows Defender cold start).
+    $deadline = (Get-Date).AddSeconds(45)
     $connected = $false
     while ((Get-Date) -lt $deadline) {
         if ($proc.HasExited) {
@@ -158,7 +158,9 @@ try {
         }
     }
     if (-not $connected) {
-        throw "Timed out waiting for GridStrike control server on 127.0.0.1:$port"
+        $errText = if (Test-Path $stderrLog) { Get-Content $stderrLog -Raw } else { '' }
+        $outText = if (Test-Path $stdoutLog) { Get-Content $stdoutLog -Raw } else { '' }
+        throw "Timed out waiting for GridStrike control server on 127.0.0.1:$port (exited=$($proc.HasExited)). stdout: $outText stderr: $errText"
     }
 
     $stream = $client.GetStream()

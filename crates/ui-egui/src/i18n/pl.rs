@@ -244,7 +244,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Paleta\npoleceń",
         "Agent\nControl" => "Sterowanie\nagentem",
         "Action\nJournal" => "Dziennik\nakcji",
-        "About\nGridCraft" => "O programie\nGridCraft",
+        "About\nGridStrike" => "O programie\nGridStrike",
         "Share" => "Udostępnij",
         "Add Chart\nElement" => "Dodaj element\nwykresu",
         "Change\nChart Type" => "Zmień\ntyp wykresu",
@@ -485,7 +485,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Conditional Formatting Rules Manager" => "Menedżer reguł formatowania warunkowego",
         "Search Commands" => "Wyszukaj polecenia",
         "Agent Control" => "Sterowanie agentem",
-        "About GridCraft" => "O programie GridCraft",
+        "About GridStrike" => "O programie GridStrike",
         "Insert Chart" => "Wstawianie wykresu",
         "Select Data Source" => "Wybieranie źródła danych",
         "Action Journal" => "Dziennik akcji",
@@ -930,7 +930,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Ukryj arkusz",
         "Hierarchy & more" => "Hierarchiczne i inne",
         "Highlighter" => "Zakreślacz",
-        "How agents drive GridCraft (MCP / control channel)" => "Jak agenci sterują programem GridCraft (MCP / kanał sterowania)",
+        "How agents drive GridStrike (MCP / control channel)" => "Jak agenci sterują programem GridStrike (MCP / kanał sterowania)",
         "Import a text or CSV file" => "Importuj plik tekstowy lub CSV",
         "Insert Function" => "Wstaw funkcję",
         "Insert Function (⇧F3)" => "Wstaw funkcję (⇧F3)",
@@ -1037,8 +1037,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Expand dialog" => "Rozwiń okno dialogowe",
         "Distinct Count" => "Licznik unikatowych",
         "A calculated field can't use Distinct Count." => "Pole obliczeniowe nie może używać licznika unikatowych.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Ten skoroszyt zawiera tabelę przestawną z polem wartości „Licznik unikatowych”. W pliku .xlsx jest ona zapisana jako zwykły Licznik wraz ze znacznikiem, który odczytuje tylko GridCraft, więc Odśwież w programie Excel zamienia ją w zwykły licznik."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Ten skoroszyt zawiera tabelę przestawną z polem wartości „Licznik unikatowych”. W pliku .xlsx jest ona zapisana jako zwykły Licznik wraz ze znacznikiem, który odczytuje tylko GridStrike, więc Odśwież w programie Excel zamienia ją w zwykły licznik."
         }
         "Numerical Count" => "Liczba wartości liczbowych",
         "Minimum" => "Minimum",

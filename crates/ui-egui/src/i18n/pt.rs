@@ -251,7 +251,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Paleta de\nComandos",
         "Agent\nControl" => "Controle\ndo Agente",
         "Action\nJournal" => "Registro\nde Ações",
-        "About\nGridCraft" => "Sobre o\nGridCraft",
+        "About\nGridStrike" => "Sobre o\nGridStrike",
         "Share" => "Compartilhar",
         "Add Chart\nElement" => "Adicionar\nElemento de Gráfico",
         "Change\nChart Type" => "Alterar\nTipo de Gráfico",
@@ -519,7 +519,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Conditional Formatting Rules Manager" => "Gerenciador de Regras de Formatação Condicional",
         "Search Commands" => "Pesquisar Comandos",
         "Agent Control" => "Controle por Agentes",
-        "About GridCraft" => "Sobre o GridCraft",
+        "About GridStrike" => "Sobre o GridStrike",
         "Insert Chart" => "Inserir Gráfico",
         "Select Data Source" => "Selecionar Fonte de Dados",
         "Action Journal" => "Registro de Ações",
@@ -720,8 +720,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Description (optional):" => "Descrição (opcional):",
         "Fits inside the selected cell and moves with its content." => "Ajusta-se dentro da célula selecionada e move-se com o conteúdo dela.",
         "Choose a PNG or JPEG no larger than 16 MB." => "Escolha um PNG ou JPEG de no máximo 16 MB.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Esta pasta de trabalho tem uma tabela dinâmica com um campo de valor «Contagem distinta». No arquivo .xlsx ela é salva como uma Contagem comum, com um marcador que só o GridCraft lê; Atualizar no Excel a transforma em contagem comum."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Esta pasta de trabalho tem uma tabela dinâmica com um campo de valor «Contagem distinta». No arquivo .xlsx ela é salva como uma Contagem comum, com um marcador que só o GridStrike lê; Atualizar no Excel a transforma em contagem comum."
         }
         "About" => "Sobre",
         "Contributors" => "Colaboradores",
@@ -969,7 +969,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Ocultar Planilha",
         "Hierarchy & more" => "Hierarquia e mais",
         "Highlighter" => "Marca-texto",
-        "How agents drive GridCraft (MCP / control channel)" => "Como os agentes controlam o GridCraft (MCP / canal de controle)",
+        "How agents drive GridStrike (MCP / control channel)" => "Como os agentes controlam o GridStrike (MCP / canal de controle)",
         "Import a text or CSV file" => "Importar um arquivo de texto ou CSV",
         "Insert Function" => "Inserir Função",
         "Insert Function (⇧F3)" => "Inserir Função (⇧F3)",

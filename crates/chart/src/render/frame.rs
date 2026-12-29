@@ -235,7 +235,7 @@ pub(super) fn frame(ctx: &mut Ctx, area: Bx, cat: CatAxis, y: &ValAxis, y2: Opti
             CatAxis::Table(l, _) => (l, &[]),
             CatAxis::Numeric(..) => (Labels::List(&[]), &[]),
         };
-        let lw = (labels.widest(ctx, ls) + 6.0).min(area.w * 0.35);
+        let lw = (labels.widest(ctx, ls) + 14.0).min(area.w * 0.38);
         // Outer levels stand in columns left of the labels, each as wide as its longest name.
         let level_w: Vec<f32> =
             outer.iter().map(|l| (l.iter().take(2000).map(|t| ctx.tw(t, ls)).fold(0.0f32, f32::max) + 6.0).min(area.w * 0.15)).collect();
@@ -265,8 +265,8 @@ pub(super) fn frame(ctx: &mut Ctx, area: Bx, cat: CatAxis, y: &ValAxis, y2: Opti
         let ch = plot.h / n as f32;
         let k = ((lh / ch.max(1e-3)).ceil() as usize).clamp(1, n);
         for j in (0..labels.len()).step_by(k) {
-            let t = ctx.fit(&labels.get(j), ls, lw - 6.0);
-            ctx.text(plot.x - 4.0, plot.bottom() - (j as f32 + 0.5) * ch, &t, ls, TEXT, (HAlign::Right, VAlign::Middle));
+            let t = ctx.fit(&labels.get(j), ls, lw - 12.0);
+            ctx.text(plot.x - 6.0, plot.bottom() - (j as f32 + 0.5) * ch, &t, ls, TEXT, (HAlign::Right, VAlign::Middle));
         }
         // Outer levels: a group's name centred beside its categories, separators at the
         // boundaries running right to the axis.

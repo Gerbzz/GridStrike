@@ -251,7 +251,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Paleta de\ncomenzi",
         "Agent\nControl" => "Control prin\nagenți",
         "Action\nJournal" => "Jurnal de\nacțiuni",
-        "About\nGridCraft" => "Despre\nGridCraft",
+        "About\nGridStrike" => "Despre\nGridStrike",
         "Share" => "Partajare",
         "Add Chart\nElement" => "Adăugare element\nde diagramă",
         "Change\nChart Type" => "Schimbare\ntip diagramă",
@@ -491,7 +491,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
         "Search Commands" => "Căutare comenzi",
         "Agent Control" => "Control prin agenți",
-        "About GridCraft" => "Despre GridCraft",
+        "About GridStrike" => "Despre GridStrike",
         "Insert Chart" => "Inserare diagramă",
         "Select Data Source" => "Selectare sursă de date",
         "Action Journal" => "Jurnal de acțiuni",
@@ -936,7 +936,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Ascundere foaie",
         "Hierarchy & more" => "Ierarhie și altele",
         "Highlighter" => "Marker",
-        "How agents drive GridCraft (MCP / control channel)" => "Cum controlează agenții GridCraft (MCP / canal de control)",
+        "How agents drive GridStrike (MCP / control channel)" => "Cum controlează agenții GridStrike (MCP / canal de control)",
         "Import a text or CSV file" => "Importă un fișier text sau CSV",
         "Insert Function" => "Inserare funcție",
         "Insert Function (⇧F3)" => "Inserare funcție (⇧F3)",
@@ -1099,8 +1099,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Expand dialog" => "Extindere casetă de dialog",
         "Distinct Count" => "Numărare distinctă",
         "A calculated field can't use Distinct Count." => "Un câmp calculat nu poate folosi numărarea distinctă.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Acest registru de lucru conține un tabel pivot cu un câmp de valori „Numărare distinctă”. În fișierul .xlsx este salvat ca o Numărare simplă, împreună cu un marcaj pe care îl citește doar GridCraft, așa că Reîmprospătare în Excel îl transformă într-o numărare simplă."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Acest registru de lucru conține un tabel pivot cu un câmp de valori „Numărare distinctă”. În fișierul .xlsx este salvat ca o Numărare simplă, împreună cu un marcaj pe care îl citește doar GridStrike, așa că Reîmprospătare în Excel îl transformă într-o numărare simplă."
         }
         "Numerical Count" => "Numărare numerică",
         "Minimum" => "Minim",

@@ -321,7 +321,19 @@ pub(super) fn error_checking(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, op
                     }
                     if ui.button("Trace Error").clicked() {
                         jump_to_sheet_cell(app, &sheet, &cell);
-                        app.run_or_alert("formulas.traceError", json!({}));
+                        match app.run("formulas.traceError", json!({})) {
+                            Ok(r) if r["arrows"].as_array().is_some_and(|a| !a.is_empty()) => {
+                                app.grid.trace = crate::grid::Trace::new(app, r);
+                                *open = false;
+                                app.toast = Some((format!("Tracing error precedents for {sheet}!{cell}."), crate::now_ms()));
+                            }
+                            Ok(_) => {
+                                app.toast = Some((format!("No traceable formula precedents for {sheet}!{cell}."), crate::now_ms()));
+                            }
+                            Err(e) => {
+                                app.message = Some(("GridStrike".into(), crate::clean_error(&e)));
+                            }
+                        }
                     }
                     if ui.button("Evaluate…").clicked() {
                         jump_to_sheet_cell(app, &sheet, &cell);
@@ -364,10 +376,61 @@ pub(super) fn error_checking(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, op
     });
 }
 
+fn format_eval_number(n: f64) -> String {
+    if !n.is_finite() {
+        return n.to_string();
+    }
+    let neg = n < 0.0;
+    let abs = n.abs();
+    let raw = if abs.fract() == 0.0 && abs < 1e15 {
+        format!("{:.0}", abs)
+    } else {
+        let s = format!("{abs:.6}");
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    };
+    let (int_part, frac_part) = match raw.split_once('.') {
+        Some((a, b)) => (a, Some(b)),
+        None => (raw.as_str(), None),
+    };
+    let mut with_commas = String::with_capacity(int_part.len() + int_part.len() / 3 + 2);
+    if neg {
+        with_commas.push('-');
+    }
+    for (idx, ch) in int_part.chars().enumerate() {
+        if idx > 0 && (int_part.len() - idx) % 3 == 0 {
+            with_commas.push(',');
+        }
+        with_commas.push(ch);
+    }
+    if let Some(frac) = frac_part {
+        with_commas.push('.');
+        with_commas.push_str(frac);
+    }
+    with_commas
+}
+
 fn format_eval_value(v: &Json) -> String {
     match v {
         Json::String(s) => s.clone(),
         Json::Null => "(empty)".into(),
+        Json::Bool(b) => if *b { "TRUE".into() } else { "FALSE".into() },
+        Json::Number(n) => n.as_f64().map(format_eval_number).unwrap_or_else(|| n.to_string()),
+        Json::Array(rows) => {
+            if rows.is_empty() {
+                return "{}".into();
+            }
+            if rows.iter().all(Json::is_array) {
+                let row_strs: Vec<String> = rows
+                    .iter()
+                    .filter_map(Json::as_array)
+                    .map(|row| row.iter().map(format_eval_value).collect::<Vec<_>>().join(", "))
+                    .collect();
+                format!("{{{}}}", row_strs.join("; "))
+            } else {
+                let items: Vec<String> = rows.iter().map(format_eval_value).collect();
+                format!("{{{}}}", items.join(", "))
+            }
+        }
         other => other.to_string(),
     }
 }
@@ -460,7 +523,7 @@ pub(super) fn evaluate_formula(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, 
         }
 
         ui.add_space(10.0);
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             let next_btn = egui::Button::new(RichText::new("Evaluate Next").color(t.on_accent)).fill(t.accent);
             if ui.add_enabled(d.list_index < total, next_btn).clicked() {
                 d.list_index = (d.list_index + 1).min(total);
@@ -468,15 +531,19 @@ pub(super) fn evaluate_formula(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, 
             if ui.add_enabled(d.list_index > 0, egui::Button::new("Step Back")).clicked() {
                 d.list_index = d.list_index.saturating_sub(1);
             }
-            if ui.add_enabled(d.list_index < total, egui::Button::new("Show Result")).clicked() {
-                d.list_index = total;
-            }
             if ui.add_enabled(d.list_index > 0, egui::Button::new("Restart")).clicked() {
                 d.list_index = 0;
             }
-            if ui.button(lang.tr("Refresh")).clicked() {
-                refresh_evaluate_formula(app, d);
-            }
+            ui.menu_button("More", |ui| {
+                if ui.add_enabled(d.list_index < total, egui::Button::new("Show Final Result")).clicked() {
+                    d.list_index = total;
+                    ui.close();
+                }
+                if ui.button("Refresh Active Cell").clicked() {
+                    refresh_evaluate_formula(app, d);
+                    ui.close();
+                }
+            });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(lang.tr("Close")).clicked() {
                     *open = false;
@@ -768,7 +835,12 @@ pub(super) fn shortcuts(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, open: &
             }
             ui.label(RichText::new(*heading).font(theme::ui_bold(13.0)).color(t.accent));
             ui.add_space(2.0);
-            egui::Grid::new(("shortcuts_sec", *heading)).num_columns(2).spacing(vec2(16.0, 4.0)).striped(true).show(ui, |ui| {
+            egui::Grid::new(("shortcuts_sec", *heading))
+                .num_columns(2)
+                .min_col_width(175.0)
+                .spacing(vec2(16.0, 4.0))
+                .striped(true)
+                .show(ui, |ui| {
                 for (keys, desc) in matching {
                     ui.label(RichText::new(keys).monospace().strong().color(t.text));
                     ui.label(RichText::new(*desc).color(t.text));

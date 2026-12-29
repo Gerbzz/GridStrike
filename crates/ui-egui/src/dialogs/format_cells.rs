@@ -181,16 +181,27 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     st.borders.right = line;
                 }
             });
-            for (n, slot) in [
-                ("Top", &mut st.borders.top),
-                ("Bottom", &mut st.borders.bottom),
-                ("Left", &mut st.borders.left),
-                ("Right", &mut st.borders.right),
-                ("Diagonal ↘", &mut st.borders.diag_down),
-                ("Diagonal ↗", &mut st.borders.diag_up),
+            let t = crate::theme::Tokens::get(ui.ctx());
+            for (n, diag, slot) in [
+                ("Top", 0i8, &mut st.borders.top),
+                ("Bottom", 0i8, &mut st.borders.bottom),
+                ("Left", 0i8, &mut st.borders.left),
+                ("Right", 0i8, &mut st.borders.right),
+                ("Diagonal Down", 1i8, &mut st.borders.diag_down),
+                ("Diagonal Up", -1i8, &mut st.borders.diag_up),
             ] {
                 let n = lang.tr(n);
                 ui.horizontal(|ui| {
+                    if diag != 0 {
+                        let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                        ui.painter().rect_stroke(r.shrink(1.0), 1.0, egui::Stroke::new(0.8, t.separator), egui::StrokeKind::Inside);
+                        let pts = if diag > 0 {
+                            [r.shrink(2.5).left_top(), r.shrink(2.5).right_bottom()]
+                        } else {
+                            [r.shrink(2.5).left_bottom(), r.shrink(2.5).right_top()]
+                        };
+                        ui.painter().line_segment(pts, egui::Stroke::new(1.5, t.text));
+                    }
                     ui.label(format!("{n}:"));
                     for (s, label) in [
                         (BorderStyle::None, "none"),

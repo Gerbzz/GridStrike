@@ -221,27 +221,68 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         }
     });
     egui::CollapsingHeader::new(lang.tr("Chart Type")).default_open(true).show(ui, |ui| {
+        const FAMILIES: &[(&str, &[(&str, &str, &str)])] = &[
+            (
+                "Column",
+                &[
+                    ("Column", "column", ""),
+                    ("Stacked Column", "column", "stacked"),
+                    ("100% Stacked Column", "column", "stacked100"),
+                ],
+            ),
+            (
+                "Bar",
+                &[
+                    ("Bar", "bar", ""),
+                    ("Stacked Bar", "bar", "stacked"),
+                    ("100% Stacked Bar", "bar", "stacked100"),
+                ],
+            ),
+            (
+                "Line",
+                &[
+                    ("Line", "line", "markers"),
+                    ("Stacked Line", "line", "stacked"),
+                    ("100% Stacked Line", "line", "stacked100"),
+                    ("100% Stacked Line with Markers", "line", "stacked100Markers"),
+                ],
+            ),
+            (
+                "Area",
+                &[
+                    ("Area", "area", ""),
+                    ("Stacked Area", "area", "stacked"),
+                    ("100% Stacked Area", "area", "stacked100"),
+                ],
+            ),
+            ("Pie & Doughnut", &[("Pie", "pie", ""), ("Doughnut", "doughnut", "")]),
+            ("Scatter & Specialty", &[("Scatter", "scatter", ""), ("Radar", "radar", ""), ("Pareto", "pareto", "")]),
+        ];
+        let fam_idx = FAMILIES
+            .iter()
+            .position(|(_, items)| items.iter().any(|(_, k, s)| chart.kind == gridcraft_engine::cmd::insert::chart_kind(k, s)))
+            .unwrap_or(0);
+        let (fam_name, fam_items) = FAMILIES[fam_idx];
+        ui.horizontal(|ui| {
+            let lbl = ui.label(egui::RichText::new(lang.tr("Family:")).color(t.text_dim));
+            egui::ComboBox::from_id_salt(("format_chart_family", id))
+                .selected_text(lang.tr(fam_name))
+                .width(155.0)
+                .show_ui(ui, |ui| {
+                    for (name, items) in FAMILIES {
+                        if ui.selectable_label(*name == fam_name, lang.tr(name)).clicked()
+                            && let Some((_, k, s)) = items.first()
+                        {
+                            app.run_or_alert("chart.set", json!({"chart": id, "type": k, "subtype": s}));
+                        }
+                    }
+                })
+                .response
+                .labelled_by(lbl.id);
+        });
+        ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
-            for (l, k, s) in [
-                ("Column", "column", ""),
-                ("Stacked Column", "column", "stacked"),
-                ("100% Stacked Column", "column", "stacked100"),
-                ("Bar", "bar", ""),
-                ("Stacked Bar", "bar", "stacked"),
-                ("100% Stacked Bar", "bar", "stacked100"),
-                ("Line", "line", "markers"),
-                ("Stacked Line", "line", "stacked"),
-                ("100% Stacked Line", "line", "stacked100"),
-                ("100% Stacked Line with Markers", "line", "stacked100Markers"),
-                ("Area", "area", ""),
-                ("Stacked Area", "area", "stacked"),
-                ("100% Stacked Area", "area", "stacked100"),
-                ("Pie", "pie", ""),
-                ("Doughnut", "doughnut", ""),
-                ("Scatter", "scatter", ""),
-                ("Radar", "radar", ""),
-                ("Pareto", "pareto", ""),
-            ] {
+            for (l, k, s) in fam_items {
                 let cur = chart.kind == gridcraft_engine::cmd::insert::chart_kind(k, s);
                 if ui.selectable_label(cur, lang.tr(l)).clicked() {
                     app.run_or_alert("chart.set", json!({"chart": id, "type": k, "subtype": s}));
@@ -343,23 +384,49 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         }
     });
     egui::CollapsingHeader::new(lang.tr("Colors & Layout")).default_open(true).show(ui, |ui| {
+        let hex_c = |i: usize| -> Color32 {
+            let v = theme.colors.get(i).copied().unwrap_or(0x156082);
+            Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+        };
+        let palettes: [(&str, &str, [Color32; 3]); 8] = [
+            ("colorful", "Colorful", [hex_c(4), hex_c(5), hex_c(6)]),
+            ("monochrome", "Monochrome", [Color32::from_rgb(48, 56, 65), Color32::from_rgb(108, 118, 128), Color32::from_rgb(168, 178, 188)]),
+            ("accent1", "Accent 1", [hex_c(4), theme::blend(hex_c(4), Color32::WHITE, 0.35), theme::blend(hex_c(4), Color32::BLACK, 0.25)]),
+            ("accent2", "Accent 2", [hex_c(5), theme::blend(hex_c(5), Color32::WHITE, 0.35), theme::blend(hex_c(5), Color32::BLACK, 0.25)]),
+            ("accent3", "Accent 3", [hex_c(6), theme::blend(hex_c(6), Color32::WHITE, 0.35), theme::blend(hex_c(6), Color32::BLACK, 0.25)]),
+            ("accent4", "Accent 4", [hex_c(7), theme::blend(hex_c(7), Color32::WHITE, 0.35), theme::blend(hex_c(7), Color32::BLACK, 0.25)]),
+            ("accent5", "Accent 5", [hex_c(8), theme::blend(hex_c(8), Color32::WHITE, 0.35), theme::blend(hex_c(8), Color32::BLACK, 0.25)]),
+            ("accent6", "Accent 6", [hex_c(9), theme::blend(hex_c(9), Color32::WHITE, 0.35), theme::blend(hex_c(9), Color32::BLACK, 0.25)]),
+        ];
         ui.horizontal_wrapped(|ui| {
-            for (token, label) in [
-                ("colorful", "Colorful"),
-                ("monochrome", "Monochrome"),
-                ("accent1", "Accent 1"),
-                ("accent2", "Accent 2"),
-                ("accent3", "Accent 3"),
-                ("accent4", "Accent 4"),
-                ("accent5", "Accent 5"),
-                ("accent6", "Accent 6"),
-            ] {
-                if ui.button(lang.tr(label)).clicked() {
+            for (token, label, dots) in palettes {
+                let text = lang.tr(label);
+                let font = theme::ui_font(12.0);
+                let tw = ui.painter().layout_no_wrap(text.to_string(), font.clone(), t.text).size().x;
+                let (r, resp) = ui.allocate_exact_size(vec2(tw + 38.0, 24.0), egui::Sense::click());
+                let fill = if resp.is_pointer_button_down_on() {
+                    t.pressed
+                } else if resp.hovered() {
+                    t.hover
+                } else {
+                    t.window
+                };
+                ui.painter().rect_filled(r, 4.0, fill);
+                ui.painter().rect_stroke(r, 4.0, egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
+                if resp.has_focus() {
+                    ui.painter().rect_stroke(r.shrink(0.5), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+                }
+                for (di, col) in dots.iter().enumerate() {
+                    ui.painter().circle_filled(egui::pos2(r.left() + 9.0 + di as f32 * 8.0, r.center().y), 3.2, *col);
+                }
+                ui.painter().text(egui::pos2(r.left() + 32.0, r.center().y), egui::Align2::LEFT_CENTER, text, font, t.text);
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, text));
+                if resp.clicked() {
                     app.run_or_alert("chart.changeColors", json!({"chart": id, "palette": token}));
                 }
             }
         });
-        ui.add_space(4.0);
+        ui.add_space(6.0);
         ui.horizontal_wrapped(|ui| {
             for n in 1..=6 {
                 if ui.button(format!("{} {n}", lang.tr("Layout"))).clicked() {

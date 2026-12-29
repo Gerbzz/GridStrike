@@ -304,7 +304,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Options" => "Optionen",
         "Account" => "Konto",
         "Product Information" => "Produktinformationen",
-        "About GridCraft" => "Info zu GridCraft",
+        "About GridStrike" => "Info zu GridStrike",
         "Version" => "Version",
         "Platform" => "Plattform",
         "Licence" => "Lizenz",
@@ -407,7 +407,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Befehls-\npalette",
         "Agent\nControl" => "Agenten-\nsteuerung",
         "Action\nJournal" => "Aktions-\nprotokoll",
-        "About\nGridCraft" => "Über\nGridCraft",
+        "About\nGridStrike" => "Über\nGridStrike",
         "Share" => "Teilen",
         "Add Chart\nElement" => "Diagrammelement\nhinzufügen",
         "Change\nChart Type" => "Diagrammtyp\nändern",
@@ -529,8 +529,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Show" => "Anzeigen",
         "Collapse dialog" => "Dialogfeld reduzieren",
         "Expand dialog" => "Dialogfeld erweitern",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Diese Arbeitsmappe enthält eine PivotTable mit einem Wertfeld „Distinkte Anzahl“. In der .xlsx-Datei wird sie als normale Anzahl mit einer Markierung gespeichert, die nur GridCraft liest; Aktualisieren in Excel macht daraus eine normale Anzahl."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridStrike reads, so Excel's Refresh turns it into a plain count." => {
+            "Diese Arbeitsmappe enthält eine PivotTable mit einem Wertfeld „Distinkte Anzahl“. In der .xlsx-Datei wird sie als normale Anzahl mit einer Markierung gespeichert, die nur GridStrike liest; Aktualisieren in Excel macht daraus eine normale Anzahl."
         }
         "Distinct Count" => "Distinkte Anzahl",
         "Summarize by Distinct Count" => "Nach Distinkter Anzahl zusammenfassen",

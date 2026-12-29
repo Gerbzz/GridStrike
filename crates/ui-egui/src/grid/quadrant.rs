@@ -348,11 +348,11 @@ fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradie
     let col = theme::color32(rgb);
     let dark_bg = theme::luminance(cell_bg) < 0.28;
     let accent = if dark_bg { theme::ensure_contrast_on_dark(col, cell_bg) } else { col };
-    let border = theme::blend(cell_bg, accent, if dark_bg { 0.65 } else { 0.55 });
-    // Softly tinted fill keeps overlaid right-aligned numeric values above WCAG AA contrast.
+    let border = theme::blend(cell_bg, accent, if dark_bg { 0.24 } else { 0.30 });
+    // Softly tinted, border-quiet bar fill keeps overlaid right-aligned numeric digits crisp and legible.
     if gradient {
-        let start = theme::blend(cell_bg, accent, if dark_bg { 0.34 } else { 0.36 });
-        let end = theme::blend(cell_bg, accent, if dark_bg { 0.16 } else { 0.14 });
+        let start = theme::blend(cell_bg, accent, if dark_bg { 0.25 } else { 0.28 });
+        let end = theme::blend(cell_bg, accent, if dark_bg { 0.11 } else { 0.12 });
         let mut mesh = egui::Mesh::default();
         let i = mesh.vertices.len() as u32;
         for (pt, cc) in [(bar.left_top(), start), (bar.right_top(), end), (bar.right_bottom(), end), (bar.left_bottom(), start)] {
@@ -362,12 +362,10 @@ fn paint_data_bar(p: &egui::Painter, rect: Rect, frac: f32, rgb: [u8; 3], gradie
         mesh.add_triangle(i, i + 2, i + 3);
         p.add(mesh);
     } else {
-        let fill = theme::blend(cell_bg, accent, if dark_bg { 0.30 } else { 0.32 });
+        let fill = theme::blend(cell_bg, accent, if dark_bg { 0.21 } else { 0.24 });
         p.rect_filled(bar, 2.0, fill);
     }
-    let rail = Rect::from_min_size(bar.min, vec2(2.5_f32.min(bar.width()), bar.height()));
-    p.rect_filled(rail, 1.0, accent);
-    p.rect_stroke(bar, 2.0, Stroke::new(1.0, border), StrokeKind::Inside);
+    p.rect_stroke(bar, 2.0, Stroke::new(0.75, border), StrokeKind::Inside);
     let _ = t;
 }
 
