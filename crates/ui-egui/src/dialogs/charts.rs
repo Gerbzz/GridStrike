@@ -99,7 +99,7 @@ pub(super) fn recommended_charts(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut 
             let label = choices.get(d.list_index).map(|c| c.2.clone()).unwrap_or_default();
             ui.strong(label);
             let (rect, _) = ui.allocate_exact_size(vec2(360.0, 216.0), Sense::hover());
-            ui.painter().rect_filled(rect, 2.0, Color32::WHITE);
+            ui.painter().rect_filled(rect, 2.0, if t.dark_sheet() { t.ribbon } else { Color32::WHITE });
             ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, t.separator), StrokeKind::Inside);
             let params = json!({"type": d.values.get("type").cloned().unwrap_or(Json::Null), "subtype": d.values.get("subtype").cloned().unwrap_or(Json::Null)});
             if let Some(doc) = app.session.active()

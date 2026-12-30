@@ -236,20 +236,24 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
     let max_dialog_w = (safe_screen.width() - 16.0).max(220.0);
     let max_dialog_h = (safe_screen.height() - 16.0).max(200.0);
     let width = preferred_width.min(max_dialog_w);
+    let is_sort = d.name == "sort";
+    let is_collapsed = d.refs.collapsed.is_some();
     let window_id = egui::Id::unique("dialog").with(&d.name);
-    let window = egui::Window::new(app.ui.language.tr(&d.title))
+    let default_center = (screen.center() + vec2(0.0, -40.0)).clamp(safe_screen.min, safe_screen.max);
+    let mut window = egui::Window::new(app.ui.language.tr(&d.title))
         .id(window_id)
         .collapsible(false)
         .resizable(false)
         .default_width(width)
-        .min_width(width)
-        .max_width(width)
         .max_height(max_dialog_h)
         .constrain_to(safe_screen)
         // A default position, not an anchor: egui anchors can't be dragged, and dialogs move by their title bar.
         .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(safe_screen.center())
+        .default_pos(default_center)
         .open(&mut win_open);
+    if !is_sort && !is_collapsed {
+        window = window.max_width(width);
+    }
     let window = match d.name.as_str() {
         "insertPicture" => window.default_height(240.0),
         "advancedFilter" => window.default_height(0.0),
@@ -260,11 +264,13 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
     let shown = window.show(ctx, |ui| {
             if let Some(key) = &collapsed {
                 let title = d.title.clone();
-                ref_edit(app, ui, &mut d, key, RefLabel::Named(&title), (width - 40.0).min(380.0));
+                ref_edit(app, ui, &mut d, key, RefLabel::Named(&title), (width - 40.0).min(340.0));
                 return;
             }
-            ui.set_min_width((width - 24.0).max(180.0));
-            ui.set_max_width((width - 16.0).max(200.0));
+            if !is_sort {
+                ui.set_min_width((width - 24.0).max(180.0));
+                ui.set_max_width((width - 16.0).max(200.0));
+            }
             match d.name.as_str() {
                 "formatCells" => format_cells(app, ui, &mut d, &mut confirm),
                 "dataValidation" => data_validation_form(app, ui, &mut d, &mut confirm, &mut open),

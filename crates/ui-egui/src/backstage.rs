@@ -225,36 +225,39 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let mut out = Outcome::default();
     #[cfg(not(target_arch = "wasm32"))]
     let mut exit = false;
-    let (nav_bg, nav_text, nav_sel) =
-        if t.dark { (t.accent_soft, t.text, Color32::from_white_alpha(30)) } else { (t.accent, Color32::WHITE, Color32::from_black_alpha(46)) };
+    let (nav_bg, nav_text, nav_sel, nav_bar) = if t.dark {
+        (t.title_bar, t.text, t.hover, t.accent)
+    } else {
+        (t.accent, Color32::WHITE, Color32::from_black_alpha(46), Color32::WHITE)
+    };
     egui::Panel::left("backstage_nav")
         .exact_size(NAV_W)
         .resizable(false)
         .frame(egui::Frame::NONE.fill(nav_bg).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            if nav_item(ui, Icon::Back, lang.tr("Back"), false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Icon::Back, lang.tr("Back"), false, nav_text, nav_sel, nav_bar).clicked() {
                 out.close = true;
             }
             ui.add_space(10.0);
             for page in [Page::Home, Page::New, Page::Open] {
-                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel, nav_bar).clicked() {
                     out.page = Some(page);
                 }
             }
             nav_separator(ui, nav_text);
-            if nav_item(ui, Page::Info.icon(), lang.tr("Info"), bs.page == Page::Info, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Page::Info.icon(), lang.tr("Info"), bs.page == Page::Info, nav_text, nav_sel, nav_bar).clicked() {
                 out.page = Some(Page::Info);
             }
-            if nav_item(ui, Icon::Save, lang.tr("Save"), false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Icon::Save, lang.tr("Save"), false, nav_text, nav_sel, nav_bar).clicked() {
                 save(app, &mut out);
             }
             for page in [Page::SaveAs, Page::Print, Page::Export] {
-                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel, nav_bar).clicked() {
                     out.page = Some(page);
                 }
             }
-            if nav_item(ui, Icon::Close, lang.tr("Close"), false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Icon::Close, lang.tr("Close"), false, nav_text, nav_sel, nav_bar).clicked() {
                 // A cell still being edited is part of the workbook; Close keeps the unsaved prompt.
                 if app.commit_edit(0, 0, false, false) {
                     app.run_or_alert("file.close", json!({}));
@@ -264,10 +267,10 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                 #[cfg(not(target_arch = "wasm32"))]
                 {
-                    exit = nav_item(ui, Icon::Close, lang.tr("Exit"), false, nav_text, nav_sel).clicked();
+                    exit = nav_item(ui, Icon::Close, lang.tr("Exit"), false, nav_text, nav_sel, nav_bar).clicked();
                 }
                 for page in [Page::Options, Page::Account] {
-                    if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                    if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel, nav_bar).clicked() {
                         out.page = Some(page);
                     }
                 }
@@ -336,13 +339,13 @@ fn save(app: &mut SheetApp, out: &mut Outcome) {
 // ---------------------------------------------------------------- navigation
 
 /// Allocates and paints one Backstage navigation row: selected or hover fill, icon, label and button semantics. Returns the row's click response.
-fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
+fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32, bar: Color32) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(NAV_W, 38.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
     let p = ui.painter();
     if selected {
         p.rect_filled(rect, 0.0, sel);
-        p.rect_filled(Rect::from_min_size(rect.min, vec2(4.0, rect.height())), 0.0, text);
+        p.rect_filled(Rect::from_min_size(rect.min, vec2(4.0, rect.height())), 0.0, bar);
     } else if resp.hovered() {
         p.rect_filled(rect, 0.0, sel.gamma_multiply(0.55));
     }

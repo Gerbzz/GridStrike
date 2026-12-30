@@ -214,7 +214,7 @@ pub fn set_many(wb: &mut Workbook, items: &[(String, String)]) -> Result<()> {
     let names: HashSet<String> = planned.iter().map(|n| n.name.to_ascii_lowercase()).collect();
     if let Some(n) = wb.names.iter().find(|n| n.scope.is_none() && !n.hidden && names.contains(&n.name.to_ascii_lowercase())) {
         return Err(EngineError::Other(format!(
-            "The workbook has a defined name '{}', which GridCraft needs for its own data. Rename it first.",
+            "The workbook has a defined name '{}', which GridStrike needs for its own data. Rename it first.",
             n.name
         )));
     }

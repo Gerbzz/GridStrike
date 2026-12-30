@@ -34,12 +34,8 @@ pub(super) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 26.0 };
 pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let ch = TITLE_CONTROL_H;
-    egui::Panel::top("title_bar").exact_size(TITLE_BAR_H).frame(egui::Frame::NONE.fill(t.window)).show(ui, |ui| {
+    egui::Panel::top("title_bar").exact_size(TITLE_BAR_H).frame(egui::Frame::NONE.fill(t.title_bar)).show(ui, |ui| {
         let rect = ui.max_rect();
-        // GridStrike architectural top hairline: subtle emerald rail with Strike Orange emblem lead-in.
-        let lead = (rect.left() + 44.0).min(rect.right());
-        ui.painter().rect_filled(egui::Rect::from_min_max(rect.left_top(), pos2(rect.right(), rect.top() + 2.0)), 0.0, t.accent);
-        ui.painter().rect_filled(egui::Rect::from_min_max(rect.left_top(), pos2(lead, rect.top() + 2.0)), 0.0, t.strike_accent);
         // Dragging the empty title area moves the window.
         let bg = ui.interact(rect, ui.scope_id().with("drag_title"), Sense::click_and_drag());
         if bg.drag_started() {
@@ -57,7 +53,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             } else {
                 ui.add_space(TITLE_LEFT_PAD);
             }
-            // GridStrike geometric 2×2 emblem mark.
+            // GridStrike geometric 2×2 emblem mark in PWDS Strike Orange tones.
             let (mark, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
             let cell = 7.0;
             let gap = 2.0;

@@ -1,8 +1,8 @@
 //! End-to-end functional & UI smoke suite for GridStrike.
 //!
 //! Covers all six critical user flows:
-//! 1. Clean launch in Light Studio, Dark Studio (obsidian dark canvas), and Dark Studio (paper canvas)
-//!    with WCAG AA contrast verification and zero panics/alerts.
+//! 1. Clean launch in Light theme, Spotify-Dark + PWDS Strike Orange (dark canvas), and Dark + paper
+//!    canvas with WCAG AA/AAA contrast verification, pure neutral dark surfaces, and zero panics/alerts.
 //! 2. Full workbook round-trip: create blank workbook, enter text/numbers/formulas (`=SUM(A1:A3)`),
 //!    verify recalculation, undo/redo, atomic `.xlsx` save, reopen, and assert formula + value match.
 //! 3. Export round-trip: export active workbook to `.csv`, `.html`, and `.pdf` and verify non-empty
@@ -58,9 +58,9 @@ fn painted_texts(h: &Harness) -> Vec<String> {
 #[test]
 fn e2e_launch_themes_and_dark_canvas() {
     for (label, dark, dark_canvas) in [
-        ("light studio", false, true),
-        ("dark studio + dark canvas", true, true),
-        ("dark studio + paper canvas", true, false),
+        ("light theme", false, true),
+        ("spotify dark + dark canvas", true, true),
+        ("spotify dark + paper canvas", true, false),
     ] {
         let mut s = Session::new();
         s.execute("file.new", json!({"sample": "sales"})).unwrap();
@@ -69,10 +69,50 @@ fn e2e_launch_themes_and_dark_canvas() {
         let tokens = Tokens::for_mode(dark, dark_canvas);
         assert!(theme::contrast(tokens.text, tokens.window) >= 4.5, "{label}: text/window contrast");
         assert!(theme::contrast(tokens.cell_text, tokens.grid_bg) >= 4.5, "{label}: cell/grid contrast");
+        assert!(theme::contrast(tokens.on_accent, tokens.accent) >= 4.5, "{label}: on_accent/accent contrast");
+        if dark {
+            assert_eq!(tokens.title_bar, egui::Color32::BLACK, "{label}: outer frame must be pure #000000");
+            assert_eq!(tokens.window, egui::Color32::from_rgb(0x12, 0x12, 0x12), "{label}: base must be Spotify #121212");
+            assert_eq!(tokens.ribbon, egui::Color32::from_rgb(0x18, 0x18, 0x18), "{label}: panels must be Spotify #181818");
+            assert_eq!(tokens.accent, egui::Color32::from_rgb(0xF9, 0x73, 0x16), "{label}: primary accent must be PWDS Strike Orange #F97316");
+            assert_eq!(tokens.on_accent, egui::Color32::BLACK, "{label}: text on #F97316 must be #000000");
+        }
         if dark && dark_canvas {
-            assert_ne!(tokens.grid_bg, egui::Color32::WHITE, "dark canvas must not render pure white glare");
+            assert_eq!(tokens.grid_bg, egui::Color32::from_rgb(0x12, 0x12, 0x12), "dark canvas must use neutral #121212 base");
         }
     }
+    // Page Layout > Themes must expose "Strike" rather than upstream "Craft".
+    let theme_names: Vec<&str> = gridcraft_engine::cmd::view::themes().into_iter().map(|(n, _)| n).collect();
+    assert!(theme_names.contains(&"Strike"), "expected Strike theme in Page Layout > Themes");
+    assert!(!theme_names.contains(&"Craft"), "upstream Craft theme name must not leak into UI");
+
+    // In-cell editor on the Dark Canvas must paint dark charcoal (#121212) behind white ink (never white-on-white).
+    let mut s = Session::new();
+    s.new_workbook();
+    let mut h = build_harness(s, 1280.0, 800.0, true, true);
+    h.state_mut().begin_edit(Some("42".into()), false);
+    h.run_steps(3);
+    let edit_rect: egui::Rect = h.ctx.data(|d| d.get_temp(egui::Id::unique("gridcraft.cell_editor.rect"))).expect("cell editor rect recorded");
+    let mut saw_dark_fill = false;
+    let mut saw_white_fill = false;
+    fn scan_rect_fills(shape: &Shape, target: egui::Rect, saw_dark: &mut bool, saw_white: &mut bool) {
+        match shape {
+            Shape::Rect(r) if (r.rect.min - target.min).length() < 1.5 && (r.rect.size() - target.size()).length() < 1.5 => {
+                if r.fill == egui::Color32::from_rgb(0x12, 0x12, 0x12) {
+                    *saw_dark = true;
+                }
+                if r.fill == egui::Color32::WHITE {
+                    *saw_white = true;
+                }
+            }
+            Shape::Vec(v) => v.iter().for_each(|s| scan_rect_fills(s, target, saw_dark, saw_white)),
+            _ => {}
+        }
+    }
+    for clipped in &h.output().shapes {
+        scan_rect_fills(&clipped.shape, edit_rect, &mut saw_dark_fill, &mut saw_white_fill);
+    }
+    assert!(saw_dark_fill && !saw_white_fill, "dark canvas in-cell editor must use #121212 fill, not white (dark={saw_dark_fill}, white={saw_white_fill})");
 }
 
 #[test]

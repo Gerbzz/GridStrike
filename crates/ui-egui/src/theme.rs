@@ -47,6 +47,8 @@ pub(crate) use font_setup::{drop_unparseable_fonts, font_parses};
 pub struct Tokens {
     pub dark: bool,
     pub dark_canvas: bool,
+    /// Outer window title-bar frame (`#000000` in Spotify Dark, `#F3F3F3` in Light).
+    pub title_bar: Color32,
     pub window: Color32,
     pub ribbon: Color32,
     pub ribbon_border: Color32,
@@ -173,15 +175,15 @@ const fn rgb(hex: u32) -> Color32 {
 /// Reference colours on a paper-white sheet. The light theme's formula bar is white too, so it uses them as well.
 const SHEET_REF_COLORS: [Color32; 8] =
     [rgb(0x2E6FD8), rgb(0xD03C3C), rgb(0x7A4FC9), rgb(0x23803D), rgb(0xB5531A), rgb(0x16798A), rgb(0xB83B8E), rgb(0x77681A)];
-/// Reference colours on the dark obsidian worksheet canvas.
+/// Reference colours on the dark charcoal worksheet canvas.
 const DARK_SHEET_REF_COLORS: [Color32; 8] =
-    [rgb(0x74AAFF), rgb(0xFF8282), rgb(0xBC9BFF), rgb(0x5CE08B), rgb(0xF8A45C), rgb(0x52D4E4), rgb(0xF084CC), rgb(0xDEC957)];
+    [rgb(0x74AAFF), rgb(0xFF8282), rgb(0xC4A2FF), rgb(0x5CE08B), rgb(0xFB923C), rgb(0x52D4E4), rgb(0xF084CC), rgb(0xDEC957)];
 /// Macro overlays on a paper-white sheet.
 const SHEET_MACRO_INPUT: Color32 = rgb(0x2E6FD8);
 const SHEET_MACRO_FOOTPRINT: Color32 = rgb(0x23803D);
 const SHEET_MACRO_CONFLICT: Color32 = rgb(0xC42B1C);
 const SHEET_MACRO_TARGET: Color32 = rgb(0x6B3FC0);
-/// Macro overlays on the dark obsidian worksheet canvas.
+/// Macro overlays on the dark charcoal worksheet canvas.
 const DARK_SHEET_MACRO_INPUT: Color32 = rgb(0x74AAFF);
 const DARK_SHEET_MACRO_FOOTPRINT: Color32 = rgb(0x4ADE80);
 const DARK_SHEET_MACRO_CONFLICT: Color32 = rgb(0xFF7A70);
@@ -189,7 +191,7 @@ const DARK_SHEET_MACRO_TARGET: Color32 = rgb(0xC4A2FF);
 /// Trace arrows on a paper-white sheet.
 const SHEET_TRACE_ARROW: Color32 = rgb(0x1F5FC9);
 const SHEET_TRACE_ERROR: Color32 = rgb(0xD13438);
-/// Trace arrows on the dark obsidian worksheet canvas.
+/// Trace arrows on the dark charcoal worksheet canvas.
 const DARK_SHEET_TRACE_ARROW: Color32 = rgb(0x6AA6FF);
 const DARK_SHEET_TRACE_ERROR: Color32 = rgb(0xFF7A78);
 
@@ -204,31 +206,31 @@ pub struct Syntax {
 }
 
 const LIGHT_SYNTAX: Syntax =
-    Syntax { keyword: rgb(0x0B57B3), string: rgb(0xA3361B), number: rgb(0x157A5A), comment: rgb(0x5E6B64), builtin: rgb(0x7B3FB5) };
+    Syntax { keyword: rgb(0x0B57B3), string: rgb(0xA3361B), number: rgb(0x157A5A), comment: rgb(0x595959), builtin: rgb(0x7B3FB5) };
 const DARK_SYNTAX: Syntax =
-    Syntax { keyword: rgb(0x6FAEFF), string: rgb(0xF09A7A), number: rgb(0x7FD1A8), comment: rgb(0x9FB0C4), builtin: rgb(0xC69BF2) };
-const SHEET_CONTROL_BG: Color32 = rgb(0xF1F5F3);
-const SHEET_CONTROL_BORDER: Color32 = rgb(0x7E8F88);
-const SHEET_CONTROL_TEXT: Color32 = rgb(0x17211C);
-const SHEET_TRACK: Color32 = rgb(0xD2DCD8);
-const SHEET_THUMB: Color32 = rgb(0x5E6F68);
-const SHEET_CONTROL_HOVER: Color32 = rgb(0xE1EAE6);
-const SHEET_CONTROL_PRESSED: Color32 = rgb(0xCCD8D3);
-const SHEET_FILL: Color32 = rgb(0x0D7642);
-const SHEET_FOCUS: Color32 = rgb(0x0D7642);
-/// The PY tag on Python cells: a deep emerald, white text on it.
-const SHEET_PY_TAG: Color32 = rgb(0x176B47);
+    Syntax { keyword: rgb(0x6FAEFF), string: rgb(0xFB923C), number: rgb(0x7FD1A8), comment: rgb(0xA3A3A3), builtin: rgb(0xC69BF2) };
+const SHEET_CONTROL_BG: Color32 = rgb(0xF5F5F5);
+const SHEET_CONTROL_BORDER: Color32 = rgb(0x767676);
+const SHEET_CONTROL_TEXT: Color32 = rgb(0x1A1A1A);
+const SHEET_TRACK: Color32 = rgb(0xD8D8D8);
+const SHEET_THUMB: Color32 = rgb(0x595959);
+const SHEET_CONTROL_HOVER: Color32 = rgb(0xE8E8E8);
+const SHEET_CONTROL_PRESSED: Color32 = rgb(0xD6D6D6);
+const SHEET_FILL: Color32 = rgb(0xC2410C);
+const SHEET_FOCUS: Color32 = rgb(0xC2410C);
+/// The PY tag on Python cells: high-contrast PWDS Strike Orange on light sheet, white text on it.
+const SHEET_PY_TAG: Color32 = rgb(0xC2410C);
 
-const DARK_SHEET_CONTROL_BG: Color32 = rgb(0x1D2736);
-const DARK_SHEET_CONTROL_BORDER: Color32 = rgb(0x6C829B);
-const DARK_SHEET_CONTROL_TEXT: Color32 = rgb(0xE8EEF5);
-const DARK_SHEET_TRACK: Color32 = rgb(0x222F40);
-const DARK_SHEET_THUMB: Color32 = rgb(0x9BB0C7);
-const DARK_SHEET_CONTROL_HOVER: Color32 = rgb(0x263448);
-const DARK_SHEET_CONTROL_PRESSED: Color32 = rgb(0x31435B);
-const DARK_SHEET_FILL: Color32 = rgb(0x34D37B);
-const DARK_SHEET_FOCUS: Color32 = rgb(0x34D37B);
-const DARK_SHEET_PY_TAG: Color32 = rgb(0x3ED194);
+const DARK_SHEET_CONTROL_BG: Color32 = rgb(0x242424);
+const DARK_SHEET_CONTROL_BORDER: Color32 = rgb(0x727272);
+const DARK_SHEET_CONTROL_TEXT: Color32 = Color32::WHITE;
+const DARK_SHEET_TRACK: Color32 = rgb(0x282828);
+const DARK_SHEET_THUMB: Color32 = rgb(0xB3B3B3);
+const DARK_SHEET_CONTROL_HOVER: Color32 = rgb(0x2A2A2A);
+const DARK_SHEET_CONTROL_PRESSED: Color32 = rgb(0x333333);
+const DARK_SHEET_FILL: Color32 = rgb(0xF97316);
+const DARK_SHEET_FOCUS: Color32 = rgb(0xF97316);
+const DARK_SHEET_PY_TAG: Color32 = rgb(0xF97316);
 
 fn dark_canvas_id() -> egui::Id {
     egui::Id::unique("gridstrike.dark_canvas")
@@ -267,79 +269,78 @@ impl Tokens {
         self.dark && self.dark_canvas
     }
 
-    /// One palette for both modes: GridStrike Mineral Light Studio and Obsidian Dark Studio,
-    /// with optional native Dark Worksheet Canvas (`dark_canvas`).
+    /// One palette for both modes: clean neutral Light theme and Spotify pure neutral matte
+    /// charcoal Dark theme (`#000000`/`#121212`/`#181818`/`#242424`/`#282828`, zero blue tint),
+    /// paired with PWDS Strike Orange (`#F97316` in Dark, `#C2410C` in Light) and optional
+    /// Dark Worksheet Canvas (`dark_canvas`).
     fn palette(dark: bool, dark_canvas: bool) -> Tokens {
         let dark_sheet = dark && dark_canvas;
         Tokens {
             dark,
             dark_canvas: dark_sheet,
-            window: pick(dark, rgb(0xEAF0EE), rgb(0x111720)),
-            ribbon: pick(dark, Color32::WHITE, rgb(0x18212D)),
-            ribbon_border: pick(dark, rgb(0xC8D6D1), rgb(0x29374A)),
-            text: pick(dark, rgb(0x141E1A), rgb(0xEEF3F8)),
-            text_dim: pick(dark, rgb(0x43544D), rgb(0x9FB0C4)),
-            text_disabled: pick(dark, rgb(0x8EA098), rgb(0x64748B)),
-            accent: pick(dark, rgb(0x0D7642), rgb(0x34D37B)),
-            accent_dark: pick(dark, rgb(0x085830), rgb(0x22B463)),
-            accent_soft: pick(dark, rgb(0xD5ECE0), rgb(0x153626)),
-            strike_accent: pick(dark, rgb(0xD9580C), rgb(0xFB923C)),
-            hover: pick(dark, rgb(0xDCE6E2), rgb(0x243144)),
-            pressed: pick(dark, rgb(0xCCD9D4), rgb(0x2C3B51)),
-            separator: pick(dark, rgb(0xCBD8D3), rgb(0x29374A)),
-            grid_bg: pick(dark_sheet, Color32::WHITE, rgb(0x0F151E)),
-            desk: pick(dark, rgb(0xD8E2DE), rgb(0x0C1118)),
-            gridline: pick(dark_sheet, rgb(0xDFE7E3), rgb(0x1E2A3A)),
-            page_break: pick(dark_sheet, rgb(0x55645D), rgb(0x8FA3B8)),
-            header_bg: pick(dark, rgb(0xF2F6F4), rgb(0x151E29)),
-            header_text: pick(dark, rgb(0x3A4B44), rgb(0xA5B4C7)),
-            header_line: pick(dark, rgb(0xCFDCD6), rgb(0x253244)),
-            header_sel_bg: pick(dark, rgb(0xD8EAE0), rgb(0x1C3429)),
-            header_sel_text: pick(dark, rgb(0x095A31), rgb(0x5AE397)),
-            header_all_bg: pick(dark, rgb(0xC2E2D1), rgb(0x1B3B2B)),
+            title_bar: pick(dark, rgb(0xF3F3F3), Color32::BLACK),
+            window: pick(dark, rgb(0xF3F3F3), rgb(0x121212)),
+            ribbon: pick(dark, Color32::WHITE, rgb(0x181818)),
+            ribbon_border: pick(dark, rgb(0xD9D9D9), rgb(0x2A2A2A)),
+            text: pick(dark, rgb(0x1A1A1A), Color32::WHITE),
+            text_dim: pick(dark, rgb(0x595959), rgb(0xB3B3B3)),
+            text_disabled: pick(dark, rgb(0x8C8C8C), rgb(0x727272)),
+            accent: pick(dark, rgb(0xC2410C), rgb(0xF97316)),
+            accent_dark: pick(dark, rgb(0x9A3412), rgb(0xEA580C)),
+            accent_soft: pick(dark, rgb(0xFDECE3), rgb(0x301E12)),
+            strike_accent: pick(dark, rgb(0xEA580C), rgb(0xFB923C)),
+            hover: pick(dark, rgb(0xE6E6E6), rgb(0x242424)),
+            pressed: pick(dark, rgb(0xD9D9D9), rgb(0x282828)),
+            separator: pick(dark, rgb(0xD4D4D4), rgb(0x333333)),
+            grid_bg: pick(dark_sheet, Color32::WHITE, rgb(0x121212)),
+            desk: pick(dark, rgb(0xE2E2E2), Color32::BLACK),
+            gridline: pick(dark_sheet, rgb(0xE5E5E5), rgb(0x262626)),
+            page_break: pick(dark_sheet, rgb(0x595959), rgb(0x8C8C8C)),
+            header_bg: pick(dark, rgb(0xF7F7F7), rgb(0x181818)),
+            header_text: pick(dark, rgb(0x4A4A4A), rgb(0xB3B3B3)),
+            header_line: pick(dark, rgb(0xD4D4D4), rgb(0x2A2A2A)),
+            header_sel_bg: pick(dark, rgb(0xFDE7DA), rgb(0x301E12)),
+            header_sel_text: pick(dark, rgb(0x9A3412), rgb(0xFB923C)),
+            header_all_bg: pick(dark, rgb(0xFAD9C6), rgb(0x3D2414)),
             sel_fill: pick(
                 dark_sheet,
-                Color32::from_rgba_unmultiplied(0x0D, 0x76, 0x42, 0x1E),
-                Color32::from_rgba_unmultiplied(0x34, 0xD3, 0x7B, 0x26),
+                Color32::from_rgba_unmultiplied(0xEA, 0x58, 0x0C, 0x1E),
+                Color32::from_rgba_unmultiplied(0xF9, 0x73, 0x16, 0x29),
             ),
             active_row: pick(
                 dark_sheet,
-                Color32::from_rgba_unmultiplied(0x0D, 0x76, 0x42, 0x24),
-                Color32::from_rgba_unmultiplied(0x34, 0xD3, 0x7B, 0x20),
+                Color32::from_rgba_unmultiplied(0xEA, 0x58, 0x0C, 0x1E),
+                Color32::from_rgba_unmultiplied(0xF9, 0x73, 0x16, 0x1F),
             ),
-            sel_border: pick(dark_sheet, rgb(0x0D7642), rgb(0x34D37B)),
-            input_bg: pick(dark, Color32::WHITE, rgb(0x0E141C)),
-            input_border: pick(dark, rgb(0xC1D0CA), rgb(0x324359)),
-            tab_bar: pick(dark, rgb(0xE4ECE9), rgb(0x111720)),
-            tab_active: pick(dark, Color32::WHITE, rgb(0x1E2A3A)),
-            status_bar: pick(dark, rgb(0xE4ECE9), rgb(0x111720)),
-            cell_text: pick(dark_sheet, rgb(0x111815), rgb(0xE8EEF5)),
-            menu_bg: pick(dark, Color32::WHITE, rgb(0x1B2533)),
-            shadow: pick(dark, Color32::from_black_alpha(38), Color32::from_black_alpha(110)),
-            danger: pick(dark, rgb(0xB91C1C), rgb(0xFF8E82)),
+            sel_border: pick(dark_sheet, rgb(0xC2410C), rgb(0xF97316)),
+            input_bg: pick(dark, Color32::WHITE, rgb(0x242424)),
+            input_border: pick(dark, rgb(0xCCCCCC), rgb(0x333333)),
+            tab_bar: pick(dark, rgb(0xEDEDED), rgb(0x121212)),
+            tab_active: pick(dark, Color32::WHITE, rgb(0x242424)),
+            status_bar: pick(dark, rgb(0xEDEDED), Color32::BLACK),
+            cell_text: pick(dark_sheet, rgb(0x141414), Color32::WHITE),
+            menu_bg: pick(dark, Color32::WHITE, rgb(0x181818)),
+            shadow: pick(dark, Color32::from_black_alpha(38), Color32::from_black_alpha(140)),
+            danger: pick(dark, rgb(0xB91C1C), rgb(0xFF8A80)),
             error_check_green: pick(dark_sheet, rgb(0x15803D), rgb(0x4ADE80)),
             warning_fill: rgb(0xF2B705),
             warning_ink: Color32::BLACK,
-            notice_warn_bg: pick(dark, rgb(0xFFF4CE), rgb(0x3A3016)),
-            notice_warn_border: pick(dark, rgb(0xF0C36E), rgb(0x7D6424)),
-            notice_info_bg: pick(dark, rgb(0xE7F1FB), rgb(0x1A2B3F)),
-            notice_info_border: pick(dark, rgb(0xB5CFE9), rgb(0x32537A)),
-            on_accent: pick(dark, Color32::WHITE, rgb(0x051B0E)),
+            notice_warn_bg: pick(dark, rgb(0xFFF4CE), rgb(0x332810)),
+            notice_warn_border: pick(dark, rgb(0xE0B454), rgb(0x8F6D22)),
+            notice_info_bg: pick(dark, rgb(0xF4F4F4), rgb(0x242424)),
+            notice_info_border: pick(dark, rgb(0xC4C4C4), rgb(0x525252)),
+            on_accent: pick(dark, Color32::WHITE, Color32::BLACK),
             cat: pick(
                 dark,
-                [rgb(0x2563EB), rgb(0x0E7A45), rgb(0xC2510C), rgb(0xC42B23), rgb(0x7C3AED), rgb(0x0F766E), rgb(0x9A6300), rgb(0x475569)],
-                [rgb(0x6CA8FF), rgb(0x3FD684), rgb(0xF59A54), rgb(0xFF7B73), rgb(0xBA99FF), rgb(0x47D0D8), rgb(0xF4C553), rgb(0xA8B7C9)],
+                [rgb(0x2563EB), rgb(0x15803D), rgb(0xC2410C), rgb(0xC42B23), rgb(0x7C3AED), rgb(0x0F766E), rgb(0x9A6300), rgb(0x525252)],
+                [rgb(0x60A5FA), rgb(0x4ADE80), rgb(0xF97316), rgb(0xF87171), rgb(0xC084FC), rgb(0x2DD4BF), rgb(0xFBBF24), rgb(0xA3A3A3)],
             ),
-            paper: pick(dark, Color32::WHITE, rgb(0x2E3C4E)),
-            ref_colors: pick(
-                dark,
-                SHEET_REF_COLORS,
-                DARK_SHEET_REF_COLORS,
-            ),
+            paper: pick(dark, Color32::WHITE, rgb(0x333333)),
+            ref_colors: pick(dark, SHEET_REF_COLORS, DARK_SHEET_REF_COLORS),
             sheet_ref_colors: pick(dark_sheet, SHEET_REF_COLORS, DARK_SHEET_REF_COLORS),
             syntax: pick(dark, LIGHT_SYNTAX, DARK_SYNTAX),
             warning: rgb(0xF2C32E),
-            on_warning: rgb(0x161D19),
+            on_warning: rgb(0x141414),
             sheet_control_bg: pick(dark_sheet, SHEET_CONTROL_BG, DARK_SHEET_CONTROL_BG),
             sheet_control_border: pick(dark_sheet, SHEET_CONTROL_BORDER, DARK_SHEET_CONTROL_BORDER),
             sheet_control_text: pick(dark_sheet, SHEET_CONTROL_TEXT, DARK_SHEET_CONTROL_TEXT),
@@ -355,10 +356,10 @@ impl Tokens {
             sheet_macro_footprint: pick(dark_sheet, SHEET_MACRO_FOOTPRINT, DARK_SHEET_MACRO_FOOTPRINT),
             sheet_macro_conflict: pick(dark_sheet, SHEET_MACRO_CONFLICT, DARK_SHEET_MACRO_CONFLICT),
             sheet_macro_target: pick(dark_sheet, SHEET_MACRO_TARGET, DARK_SHEET_MACRO_TARGET),
-            badge_py: pick(dark, SHEET_PY_TAG, rgb(0x4AD49A)),
-            on_badge: pick(dark, Color32::WHITE, rgb(0x061B12)),
+            badge_py: pick(dark, SHEET_PY_TAG, rgb(0xF97316)),
+            on_badge: pick(dark, Color32::WHITE, Color32::BLACK),
             sheet_py_tag: pick(dark_sheet, SHEET_PY_TAG, DARK_SHEET_PY_TAG),
-            on_sheet_py_tag: pick(dark_sheet, Color32::WHITE, rgb(0x051B12)),
+            on_sheet_py_tag: pick(dark_sheet, Color32::WHITE, Color32::BLACK),
             sheet_trace_arrow: pick(dark_sheet, SHEET_TRACE_ARROW, DARK_SHEET_TRACE_ARROW),
             sheet_trace_error: pick(dark_sheet, SHEET_TRACE_ERROR, DARK_SHEET_TRACE_ERROR),
         }
@@ -411,7 +412,7 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.panel_fill = t.window;
         v.window_fill = t.menu_bg;
         v.window_stroke = Stroke::new(1.0, t.ribbon_border);
-        v.faint_bg_color = blend(t.menu_bg, t.window, 0.55);
+        v.faint_bg_color = if dark { rgb(0x1E1E1E) } else { blend(t.menu_bg, t.window, 0.55) };
         v.extreme_bg_color = t.input_bg;
         v.selection.bg_fill = t.accent_soft;
         v.selection.stroke = Stroke::new(1.0, t.accent);
@@ -420,18 +421,18 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.widgets.noninteractive.weak_bg_fill = t.window;
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, t.ribbon_border);
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t.text);
-        v.widgets.inactive.bg_fill = blend(t.menu_bg, t.window, 0.65);
+        v.widgets.inactive.bg_fill = if dark { rgb(0x242424) } else { blend(t.menu_bg, t.window, 0.65) };
         v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
         v.widgets.inactive.bg_stroke = Stroke::new(1.0, t.input_border);
-        v.widgets.hovered.bg_fill = t.hover;
+        v.widgets.hovered.bg_fill = if dark { rgb(0x282828) } else { t.hover };
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.hovered.fg_stroke = Stroke::new(1.0, t.text);
-        v.widgets.hovered.bg_stroke = Stroke::new(1.0, t.accent);
-        v.widgets.active.bg_fill = t.pressed;
+        v.widgets.hovered.bg_stroke = Stroke::new(1.0, t.strike_accent);
+        v.widgets.active.bg_fill = if dark { rgb(0x333333) } else { t.pressed };
         v.widgets.active.weak_bg_fill = t.pressed;
         v.widgets.active.fg_stroke = Stroke::new(1.0, t.text);
-        v.widgets.active.bg_stroke = Stroke::new(1.0, t.accent);
+        v.widgets.active.bg_stroke = Stroke::new(1.0, t.accent_dark);
         v.widgets.open.bg_fill = t.hover;
         v.widgets.open.weak_bg_fill = t.hover;
         v.widgets.open.fg_stroke = Stroke::new(1.0, t.text);
@@ -468,13 +469,13 @@ pub fn blend(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(mix(a.r(), b.r()), mix(a.g(), b.g()), mix(a.b(), b.b()))
 }
 
-/// High-contrast automatic ink (`#111815` or `#F8FAFC`) for an opaque cell fill.
+/// High-contrast automatic ink (`#141414` or `#FFFFFF`) for an opaque cell fill.
 pub fn ink_on(bg: Color32) -> Color32 {
-    if luminance(bg) > 0.28 { rgb(0x111815) } else { rgb(0xF8FAFC) }
+    if luminance(bg) > 0.28 { rgb(0x141414) } else { Color32::WHITE }
 }
 
-/// Adapts light-authored spreadsheet fills (white KPI cards, pastel table bands) onto an obsidian
-/// dark worksheet canvas while keeping saturated headers, status pills and heat-map colors intact.
+/// Adapts light-authored spreadsheet fills (white KPI cards, pastel table bands) onto a neutral
+/// charcoal dark worksheet canvas while keeping saturated headers, status pills and heat-map colors intact.
 pub fn adapt_fill_for_dark_canvas(fill: Color32, grid_bg: Color32) -> Color32 {
     let lum = luminance(fill);
     if lum < 0.62 {
@@ -484,13 +485,13 @@ pub fn adapt_fill_for_dark_canvas(fill: Color32, grid_bg: Color32) -> Color32 {
     let max_c = r.max(g).max(b);
     let min_c = r.min(g).min(b);
     let chroma = max_c - min_c;
-    // Neutral white or light gray card fills become subtle elevated obsidian surfaces.
+    // Neutral white or light gray card fills become subtle elevated neutral charcoal surfaces.
     if chroma <= 18 {
-        let lift = if lum > 0.92 { 0.06 } else { 0.10 };
-        return blend(grid_bg, rgb(0xCBD5E1), lift);
+        let lift = if lum > 0.92 { 0.05 } else { 0.09 };
+        return blend(grid_bg, Color32::WHITE, lift);
     }
-    // Pastel table bands keep their hue identity at low-glare obsidian luminance.
-    let base = blend(grid_bg, rgb(0xCBD5E1), 0.07);
+    // Pastel table bands keep their hue identity at low-glare charcoal luminance.
+    let base = blend(grid_bg, Color32::WHITE, 0.06);
     let norm = |c: u8| ((f32::from(c - min_c) / f32::from(chroma)) * 185.0 + 45.0) as u8;
     let hue_tint = Color32::from_rgb(norm(r), norm(g), norm(b));
     let strength = (f32::from(chroma) / 140.0).clamp(0.14, 0.28);
@@ -503,13 +504,13 @@ pub fn ensure_contrast_on_dark(fg: Color32, bg: Color32) -> Color32 {
     let (r, g, b) = (fg.r(), fg.g(), fg.b());
     let chroma = r.max(g).max(b) - r.min(g).min(b);
     if chroma <= 24 && luminance(fg) < 0.25 {
-        return rgb(0xE8EEF5);
+        return Color32::WHITE;
     }
     let target_ratio = if chroma <= 32 { 8.0 } else { 6.5 };
     if contrast(fg, bg) >= target_ratio {
         return fg;
     }
-    let target = rgb(0xEEF4FB);
+    let target = Color32::WHITE;
     for step in 1..=20 {
         let candidate = blend(fg, target, step as f32 / 20.0);
         if contrast(candidate, bg) >= target_ratio {
@@ -538,6 +539,7 @@ mod contrast_tests {
         let mut v: Vec<(String, Color32, Color32, f32)> = Vec::new();
         let mut add = |name: &str, fg: Color32, bg: Color32, min: f32| v.push((name.to_string(), fg, bg, min));
         let surfaces = [
+            ("title bar", t.title_bar),
             ("window", t.window),
             ("ribbon", t.ribbon),
             ("menu", t.menu_bg),
@@ -662,6 +664,47 @@ mod contrast_tests {
         for c in Cat::ALL {
             assert_ne!(l.cat(c), d_canvas.cat(c), "{c:?} has a dark-mode value of its own");
         }
+    }
+
+    #[test]
+    fn dark_theme_surfaces_are_pure_neutral_spotify_charcoal_with_strike_orange_accent() {
+        let d = Tokens::dark();
+        // Pure neutral grays (R == G == B): zero blue/navy/purple dark tint.
+        for (name, c) in [
+            ("title_bar", d.title_bar),
+            ("desk", d.desk),
+            ("status_bar", d.status_bar),
+            ("window", d.window),
+            ("grid_bg", d.grid_bg),
+            ("tab_bar", d.tab_bar),
+            ("ribbon", d.ribbon),
+            ("menu_bg", d.menu_bg),
+            ("header_bg", d.header_bg),
+            ("input_bg", d.input_bg),
+            ("hover", d.hover),
+            ("tab_active", d.tab_active),
+            ("pressed", d.pressed),
+            ("ribbon_border", d.ribbon_border),
+            ("separator", d.separator),
+            ("input_border", d.input_border),
+            ("text", d.text),
+            ("text_dim", d.text_dim),
+            ("text_disabled", d.text_disabled),
+            ("paper", d.paper),
+        ] {
+            assert_eq!((c.r(), c.g()), (c.g(), c.b()), "dark surface {name} must be pure neutral charcoal (R==G==B), got {c:?}");
+        }
+        assert_eq!(d.title_bar, Color32::BLACK);
+        assert_eq!(d.window, rgb(0x121212));
+        assert_eq!(d.grid_bg, rgb(0x121212));
+        assert_eq!(d.ribbon, rgb(0x181818));
+        assert_eq!(d.hover, rgb(0x242424));
+        assert_eq!(d.pressed, rgb(0x282828));
+        assert_eq!(d.accent, rgb(0xF97316));
+        assert_eq!(d.strike_accent, rgb(0xFB923C));
+        assert_eq!(d.accent_dark, rgb(0xEA580C));
+        assert_eq!(d.on_accent, Color32::BLACK);
+        assert!(contrast(d.on_accent, d.accent) >= 7.0, "pure black on #F97316 must exceed WCAG AAA 7:1");
     }
 }
 

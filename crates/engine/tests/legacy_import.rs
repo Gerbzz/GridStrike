@@ -71,7 +71,7 @@ fn two_sheet_formulas_import_edit_and_save_without_touching_source() {
             .collect::<Vec<_>>(),
         ["Inputs", "Notes"]
     );
-    assert_eq!(doc.wb.active_sheet, 0);
+    assert_eq!(doc.wb.active_sheet(), 0);
     let sheet = doc.wb.active().unwrap();
     assert_eq!(
         sheet

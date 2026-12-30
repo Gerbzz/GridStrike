@@ -670,7 +670,7 @@ fn format_cells(s: &mut Session, p: &Json) -> Result<Json> {
     ok()
 }
 
-const UNDRAWN_FONT_EFFECTS: &str = "Outline, shadow, condense and extend font effects are kept and saved, but GridCraft doesn't draw them yet.";
+const UNDRAWN_FONT_EFFECTS: &str = "Outline, shadow, condense and extend font effects are kept and saved, but GridStrike doesn't draw them yet.";
 
 /// The style patch with camelCase keys (`numFmt`, `diagDown`, as documented) renamed to the
 /// style's own snake_case (`num_fmt`, `diag_down`). Keys starting with a capital (`Rgb`) stay.

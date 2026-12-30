@@ -43,7 +43,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          predicate, assuming without validating that different input combinations produce \
          different output strings. Choose a delimiter that cannot occur ambiguously in the \
          values, and remember that the delimiter itself is not escaped.",
-        &["COMBINEVALUES ( \" | \", Customer[Customer Name], Customer[Customer Code] )", "COMBINEVALUES ( \"-\", \"GridCraft\", \"2024\", \"Q1\" )"],
+        &["COMBINEVALUES ( \" | \", Customer[Customer Name], Customer[Customer Code] )", "COMBINEVALUES ( \"-\", \"GridStrike\", \"2024\", \"Q1\" )"],
     ),
     spec(
         "CONCATENATE",
@@ -58,7 +58,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          performs the same concatenation and accepts any number of operands, so CONCATENATE is \
          only convenient for two. Non-text arguments are converted to text using the model's \
          locale rather than the caller's culture.",
-        &["CONCATENATE ( \"GridCraft\", \" 2024\" )", "CONCATENATE ( Customer[Customer Name], Customer[Customer Code] )"],
+        &["CONCATENATE ( \"GridStrike\", \" 2024\" )", "CONCATENATE ( Customer[Customer Name], Customer[Customer Code] )"],
     ),
     spec(
         "CONCATENATEX",
@@ -99,7 +99,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
         "Compares two text values and returns TRUE when they are exactly the same, including \
          case. The ordinary `=` comparison is case-insensitive, so EXACT is the way to force a \
          case-sensitive and accent-sensitive test. BLANK and an empty string compare equal here.",
-        &["EXACT ( \"GridCraft\", \"gridcraft\" )", "EXACT ( Sales[Code], \"A-100\" )"],
+        &["EXACT ( \"GridStrike\", \"gridstrike\" )", "EXACT ( Sales[Code], \"A-100\" )"],
     ),
     spec(
         "FIND",
@@ -124,7 +124,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          wildcards are not interpreted; use SEARCH for case-insensitive or wildcard matching. If \
          the text is absent the function returns NotFoundValue when it is supplied, otherwise it \
          raises an error.",
-        &["FIND ( \"Red\", \"GridCraft Cell S100 Red\" )", "FIND ( \"Red\", \"GridCraft Cell S100 Red\", 1, BLANK () )"],
+        &["FIND ( \"Red\", \"GridStrike Cell S100 Red\" )", "FIND ( \"Red\", \"GridStrike Cell S100 Red\", 1, BLANK () )"],
     ),
     spec(
         "FIXED",
@@ -289,7 +289,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          the search text treats `?` and `*` as wildcards with `~` as the escape character. If the \
          text is absent the function returns NotFoundValue when supplied, otherwise it raises an \
          error.",
-        &["SEARCH ( \"red\", \"GridCraft Cell S100 Red\" )", "SEARCH ( \"cell*s100\", \"GridCraft Cell S100 Blue\", 1, BLANK () )"],
+        &["SEARCH ( \"red\", \"GridStrike Cell S100 Red\" )", "SEARCH ( \"cell*s100\", \"GridStrike Cell S100 Blue\", 1, BLANK () )"],
     ),
     spec(
         "SUBSTITUTE",
@@ -312,7 +312,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
          every occurrence is replaced; otherwise only that occurrence is. Matching is \
          case-sensitive and accent-sensitive, so a difference in case leaves the text untouched, \
          and the search text is a literal substring rather than a pattern.",
-        &["SUBSTITUTE ( \"GridCraft Cell S100 Red\", \"Cell\", \"Tablet\" )", "SUBSTITUTE ( \"GridCraft Cell S100 Red\", \"S\", \"X\", 1 )"],
+        &["SUBSTITUTE ( \"GridStrike Cell S100 Red\", \"Cell\", \"Tablet\" )", "SUBSTITUTE ( \"GridStrike Cell S100 Red\", \"S\", \"X\", 1 )"],
     ),
     spec(
         "TOCSV",

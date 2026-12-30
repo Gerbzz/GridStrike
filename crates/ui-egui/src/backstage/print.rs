@@ -113,26 +113,40 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
             dim(ui, &format!("{sheet} · {range}"));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                let prev_clicked = ui
-                    .add_enabled_ui(bs.preview_page > 0, |ui| {
-                        crate::widgets::icon_button(ui, crate::icons::Icon::Left, if bs.preview_page > 0 { t.text } else { t.text_disabled }, "Previous page", vec2(26.0, 24.0))
+                let prev_enabled = bs.preview_page > 0;
+                let prev_btn = ui
+                    .add_enabled_ui(prev_enabled, |ui| {
+                        crate::widgets::icon_button(
+                            ui,
+                            crate::icons::Icon::Left,
+                            if prev_enabled { t.text } else { t.text_disabled },
+                            "Previous page",
+                            vec2(26.0, 24.0),
+                        )
                     })
-                    .inner
-                    .clicked();
-                if prev_clicked {
+                    .inner;
+                prev_btn.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, prev_enabled, lang.tr("Previous page")));
+                if prev_btn.clicked() {
                     bs.preview_page = bs.preview_page.saturating_sub(1);
                 }
                 // The page's own number in the job, as its header and footer print it.
                 let number = page.get("page").and_then(Json::as_u64).unwrap_or(bs.preview_page as u64 + 1);
                 let text = lang.tr("Page {page} of {pages}").replace("{page}", &number.to_string()).replace("{pages}", &total.to_string());
                 ui.label(text);
-                let next_clicked = ui
-                    .add_enabled_ui(bs.preview_page < last, |ui| {
-                        crate::widgets::icon_button(ui, crate::icons::Icon::Right, if bs.preview_page < last { t.text } else { t.text_disabled }, "Next page", vec2(26.0, 24.0))
+                let next_enabled = bs.preview_page < last;
+                let next_btn = ui
+                    .add_enabled_ui(next_enabled, |ui| {
+                        crate::widgets::icon_button(
+                            ui,
+                            crate::icons::Icon::Right,
+                            if next_enabled { t.text } else { t.text_disabled },
+                            "Next page",
+                            vec2(26.0, 24.0),
+                        )
                     })
-                    .inner
-                    .clicked();
-                if next_clicked {
+                    .inner;
+                next_btn.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, next_enabled, lang.tr("Next page")));
+                if next_btn.clicked() {
                     bs.preview_page = (bs.preview_page + 1).min(last);
                 }
             });

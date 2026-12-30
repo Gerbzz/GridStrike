@@ -49,9 +49,9 @@ impl SaveLosses {
         if !self.excluded.is_empty() {
             let list = sheet_list(&self.excluded);
             let alternative = if self.native_alternative {
-                "A GridCraft workbook (.json) keeps it."
+                "A GridStrike workbook (.json) keeps it."
             } else {
-                "A GridCraft workbook (.json) would keep it but would leave out chart sheets that it cannot retain."
+                "A GridStrike workbook (.json) would keep it but would leave out chart sheets that it cannot retain."
             };
             messages.push(format!(
                 "An .xlsx file can't keep that a sheet is left out of whole-workbook printing. Once the file is opened again, these sheets print with the others: {list}. {alternative}"
@@ -61,7 +61,7 @@ impl SaveLosses {
             let unsupported_ids = self.unsupported_external_charts.iter().map(|(id, _)| *id).collect::<std::collections::BTreeSet<_>>();
             if !self.unsupported_external_charts.is_empty() {
                 let list = sheet_list(&self.unsupported_external_charts);
-                messages.push(format!("These chart sheets contain unsupported external relationships and will be omitted from the GridCraft workbook: {list}. Other valid chart sheets and workbook content are kept. Keep the original .xlsx file to retain them."));
+                messages.push(format!("These chart sheets contain unsupported external relationships and will be omitted from the GridStrike workbook: {list}. Other valid chart sheets and workbook content are kept. Keep the original .xlsx file to retain them."));
             }
             let remaining = self.omitted_charts.iter().filter(|(id, _)| !unsupported_ids.contains(id)).cloned().collect::<Vec<_>>();
             if !remaining.is_empty() {

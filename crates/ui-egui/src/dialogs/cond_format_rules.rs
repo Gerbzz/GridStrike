@@ -227,9 +227,9 @@ pub(super) fn new_formatting_rule(ui: &mut egui::Ui, d: &mut Dialog, confirm: &m
         "aboveBelow" => above_below_editor(ui, d, lang),
         "uniqueDuplicate" => unique_duplicate_editor(ui, d, lang),
         "formula" => {
-            ui.label(lang.tr("Format values where this formula is true:"));
+            let lbl = ui.label(lang.tr("Format values where this formula is true:"));
             let mut formula = d.values.get("formula").and_then(Json::as_str).unwrap_or("").to_string();
-            let r = ui.add(egui::TextEdit::singleline(&mut formula).desired_width(360.0).hint_text("e.g. =$B2>100"));
+            let r = ui.add(egui::TextEdit::singleline(&mut formula).desired_width(360.0).hint_text("e.g. =$B2>100")).labelled_by(lbl.id);
             if r.changed() {
                 d.values.insert("formula".into(), json!(formula.clone()));
             }
@@ -305,10 +305,12 @@ fn cells_that_contain_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18
                     })
                     .response
                     .accessible_name(lang.tr("Comparison operator"));
-                ui.add(egui::TextEdit::singleline(&mut v1).desired_width(90.0).hint_text("Value"));
+                ui.add(egui::TextEdit::singleline(&mut v1).desired_width(90.0).hint_text("Value"))
+                    .accessible_name(lang.tr("Value"));
                 if matches!(op.as_str(), "between" | "notBetween") {
                     ui.label(lang.tr("and"));
-                    ui.add(egui::TextEdit::singleline(&mut v2).desired_width(90.0).hint_text("Max"));
+                    ui.add(egui::TextEdit::singleline(&mut v2).desired_width(90.0).hint_text("Max"))
+                        .accessible_name(lang.tr("Maximum value"));
                 }
             });
             d.values.insert("cellOp".into(), json!(op));
@@ -339,7 +341,8 @@ fn cells_that_contain_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18
                     })
                     .response
                     .accessible_name(lang.tr("Text match condition"));
-                ui.add(egui::TextEdit::singleline(&mut text).desired_width(180.0).hint_text("Text to match"));
+                ui.add(egui::TextEdit::singleline(&mut text).desired_width(180.0).hint_text("Text to match"))
+                    .accessible_name(lang.tr("Text to match"));
             });
             d.values.insert("textOp".into(), json!(op));
             d.values.insert("textValue".into(), json!(text));
@@ -400,7 +403,7 @@ fn top_bottom_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18n::Langu
             })
             .response
             .labelled_by(lbl.id);
-        ui.add(egui::DragValue::new(&mut rank).range(1..=1000));
+        ui.add(egui::DragValue::new(&mut rank).range(1..=1000)).accessible_name(lang.tr("Rank"));
     });
     ui.checkbox(&mut pct, lang.tr("% of the selected range"));
     d.values.insert("topBottomDir".into(), json!(dir));
@@ -705,15 +708,20 @@ fn scale_preview(ui: &mut egui::Ui, stops: &[Json]) {
     ui.painter().rect_stroke(rect, 0.0, Stroke::new(1.0, Tokens::get(ui.ctx()).input_border), StrokeKind::Inside);
 }
 
-fn stop_combo(ui: &mut egui::Ui, id: (&'static str, usize), current: &mut String, options: &[(&str, &str)], lang: crate::i18n::Language) {
+fn stop_combo(ui: &mut egui::Ui, id: (&'static str, usize), label_id: egui::Id, current: &mut String, options: &[(&str, &str)], lang: crate::i18n::Language) {
     let shown = options.iter().find(|(v, _)| *v == current).map(|(_, l)| lang.tr(l)).unwrap_or(current.as_str());
-    egui::ComboBox::from_id_salt(id).selected_text(shown).width(120.0).show_ui(ui, |ui| {
-        for (v, l) in options {
-            if ui.selectable_label(current == v, lang.tr(l)).clicked() {
-                *current = (*v).to_string();
+    egui::ComboBox::from_id_salt(id)
+        .selected_text(shown)
+        .width(120.0)
+        .show_ui(ui, |ui| {
+            for (v, l) in options {
+                if ui.selectable_label(current == v, lang.tr(l)).clicked() {
+                    *current = (*v).to_string();
+                }
             }
-        }
-    });
+        })
+        .response
+        .labelled_by(label_id);
 }
 
 fn all_cells_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18n::Language) -> bool {
@@ -811,21 +819,23 @@ fn all_cells_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18n::Langua
                     &[("num", "Number"), ("percent", "Percent"), ("percentile", "Percentile"), ("formula", "Formula")]
                 };
                 ui.horizontal(|ui| {
-                    ui.label(lang.tr(if i == 0 {
+                    let stop_name = lang.tr(if i == 0 {
                         "Minimum"
                     } else if i + 1 == count {
                         "Maximum"
                     } else {
                         "Midpoint"
-                    }));
-                    stop_combo(ui, ("newFormattingRule.stopType", i), &mut ty, options, lang);
+                    });
+                    let stop_lbl = ui.label(stop_name);
+                    stop_combo(ui, ("newFormattingRule.stopType", i), stop_lbl.id, &mut ty, options, lang);
                     match ty.as_str() {
                         "min" | "max" => {
                             ui.label(lang.tr(if ty == "min" { "Lowest value" } else { "Highest value" }));
                         }
                         "formula" => {
                             let mut f = obj.get("value").and_then(Json::as_str).unwrap_or("").to_string();
-                            ui.add(egui::TextEdit::singleline(&mut f).desired_width(120.0).hint_text(lang.tr("Formula")));
+                            ui.add(egui::TextEdit::singleline(&mut f).desired_width(120.0).hint_text(lang.tr("Formula")))
+                                .accessible_name(format!("{stop_name} {}", lang.tr("Formula")));
                             obj.insert("value".into(), json!(f));
                         }
                         _ => {
@@ -833,6 +843,7 @@ fn all_cells_editor(ui: &mut egui::Ui, d: &mut Dialog, lang: crate::i18n::Langua
                             let speed = if ty == "num" { 1.0 } else { 0.1 };
                             if ui
                                 .add(egui::DragValue::new(&mut n).speed(speed).range(if ty == "num" { f64::MIN..=f64::MAX } else { 0.0..=100.0 }))
+                                .accessible_name(format!("{stop_name} {}", lang.tr("Value")))
                                 .changed()
                             {
                                 obj.insert("value".into(), json!(n));

@@ -28,7 +28,7 @@ fn harness() -> Harness {
 }
 
 fn button(h: &Harness, field: &str) -> Pos2 {
-    h.get_by_label(&format!("{field} ▾")).rect().center()
+    h.get_by_label(&format!("{field} options")).rect().center()
 }
 
 fn empty_area(h: &Harness, label: &str) -> Pos2 {
@@ -91,7 +91,7 @@ fn dragging_source_to_values_adds_distinct_summaries() {
     for _ in 0..2 {
         let start = h.get_by_label("Sales").rect().center();
         let last = h.state().session.active().unwrap().wb.active().unwrap().pivots[0].values.last().unwrap().name.clone();
-        let rect = h.get_by_label(&format!("{last} ▾")).rect();
+        let rect = h.get_by_label(&format!("{last} options")).rect();
         drag(&mut h, start, pos2(rect.center().x, rect.bottom() + 4.0));
     }
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
@@ -162,7 +162,7 @@ fn losing_window_focus_cancels_a_field_drag_without_changing_the_pivot_or_undo()
 #[test]
 fn clicking_still_opens_the_field_menu() {
     let mut h = harness();
-    h.get_by_label("Region ▾").click();
+    h.get_by_label("Region options").click();
     super::support::frames(&mut h, 2);
     assert!(h.query_by_label("Move to Column Labels").is_some());
 }
@@ -171,9 +171,9 @@ fn clicking_still_opens_the_field_menu() {
 fn a_dragged_summary_keeps_the_upstream_distinct_count_menu() {
     let mut h = harness();
     let start = h.get_by_label("Product").rect().center();
-    let target = h.get_by_label("Sum of Sales ▾").rect();
+    let target = h.get_by_label("Sum of Sales options").rect();
     drag(&mut h, start, pos2(target.center().x, target.bottom() + 4.0));
-    h.get_by_label("Count of Product ▾").click();
+    h.get_by_label("Count of Product options").click();
     super::support::frames(&mut h, 3);
     h.get_by_label("Summarize by Distinct Count").click();
     super::support::frames(&mut h, 3);
@@ -195,14 +195,14 @@ fn duplicate_values_reorder_preserves_the_exact_summary_and_settings() {
     let original = h.state().session.active().unwrap().wb.active().unwrap().pivots[0].values.clone();
     h.state_mut().session.active_mut().unwrap().undo.clear();
     let start = button(&h, "Mean sales");
-    let target = h.get_by_label("Sum of Sales ▾").rect();
+    let target = h.get_by_label("Sum of Sales options").rect();
     drag(&mut h, start, pos2(target.center().x, target.top() + 1.0));
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
     assert_eq!(serde_json::to_value(&pt.values[0]).unwrap(), serde_json::to_value(&original[1]).unwrap());
     assert_eq!(serde_json::to_value(&pt.values[1]).unwrap(), serde_json::to_value(&original[0]).unwrap());
     // Moving down must account for the original item's removal.
     let start = button(&h, "Mean sales");
-    let target = h.get_by_label("Sum of Sales ▾").rect();
+    let target = h.get_by_label("Sum of Sales options").rect();
     drag(&mut h, start, pos2(target.center().x, target.bottom() + 3.0));
     let d = h.state().session.active().unwrap();
     assert_eq!(serde_json::to_value(&d.wb.active().unwrap().pivots[0].values).unwrap(), serde_json::to_value(&original).unwrap());
@@ -313,7 +313,7 @@ fn all_cross_area_directions_work() {
             let caption = if from == "values" { "Count of Region" } else { "Region" };
             let start = button(&h, caption);
             let target = if to == "Values" {
-                let r = h.get_by_label("Sum of Sales ▾").rect();
+                let r = h.get_by_label("Sum of Sales options").rect();
                 pos2(r.center().x, r.top() + 1.0)
             } else {
                 empty_area(&h, to)
@@ -347,14 +347,14 @@ fn dropping_source_before_its_existing_neighbour_does_not_move_it_past_that_neig
     super::support::frames(&mut h, 3);
     h.state_mut().session.active_mut().unwrap().undo.clear();
     let start = h.get_by_label("Region").rect().center();
-    let neighbour = h.get_by_label("Product ▾").rect();
+    let neighbour = h.get_by_label("Product options").rect();
     drag(&mut h, start, pos2(neighbour.center().x, neighbour.top() + 1.0));
     let d = h.state().session.active().unwrap();
     let pt = &d.wb.active().unwrap().pivots[0];
     assert_eq!(pt.rows.iter().map(|f| f.source_col.as_str()).collect::<Vec<_>>(), ["Region", "Product"]);
     assert!(d.undo.is_empty());
     let start = h.get_by_label("Region").rect().center();
-    let neighbour = h.get_by_label("Product ▾").rect();
+    let neighbour = h.get_by_label("Product options").rect();
     drag(&mut h, start, pos2(neighbour.center().x, neighbour.bottom() + 3.0));
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
     assert_eq!(pt.rows.iter().map(|f| f.source_col.as_str()).collect::<Vec<_>>(), ["Product", "Region"]);
@@ -367,7 +367,7 @@ fn moving_a_summary_to_its_existing_categorical_role_removes_only_the_summary() 
     h.state_mut().session.execute("pivot.addField", json!({"field":"Region","area":"values"})).unwrap();
     super::support::frames(&mut h, 3);
     let start = button(&h, "Count of Region");
-    let neighbour = h.get_by_label("Product ▾").rect();
+    let neighbour = h.get_by_label("Product options").rect();
     drag(&mut h, start, pos2(neighbour.center().x, neighbour.top() + 1.0));
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
     assert_eq!(pt.rows.iter().map(|f| f.source_col.as_str()).collect::<Vec<_>>(), ["Region", "Product"]);
@@ -413,14 +413,14 @@ fn virtual_values_moves_between_axes_but_not_into_values_or_outside() {
     let mut h = harness();
     h.state_mut().session.execute("pivot.addField", json!({"field":"Sales","area":"values","name":"Second sales"})).unwrap();
     super::support::frames(&mut h, 3);
-    assert!(h.query_by_label("Σ Values ▾").is_some());
+    assert!(h.query_by_label("Σ Values options").is_some());
     let start = button(&h, "Σ Values");
     let end = empty_area(&h, "Rows");
     drag(&mut h, start, end);
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
     assert!(pt.values_on_rows);
     assert_eq!(pt.values.len(), 2);
-    assert!(h.query_by_label("Σ Values ▾").is_some());
+    assert!(h.query_by_label("Σ Values options").is_some());
     h.state_mut().session.active_mut().unwrap().undo.clear();
     let start = button(&h, "Σ Values");
     let end = empty_area(&h, "Values");
@@ -448,14 +448,14 @@ fn ordinary_row_drag_across_virtual_values_updates_its_visible_order() {
     h.state_mut().session.execute("pivot.moveField", json!({"field":"Σ Values","from":"columns","to":"rows","position":0})).unwrap();
     super::support::frames(&mut h, 3);
     h.state_mut().session.active_mut().unwrap().undo.clear();
-    let virtual_rect = h.get_by_label("Σ Values ▾").rect();
+    let virtual_rect = h.get_by_label("Σ Values options").rect();
     let start = button(&h, "Region");
     drag(&mut h, start, pos2(virtual_rect.center().x, virtual_rect.top() + 1.0));
     let pt = &h.state().session.active().unwrap().wb.active().unwrap().pivots[0];
     assert_eq!(pt.rows.iter().map(|f| f.source_col.as_str()).collect::<Vec<_>>(), ["Region", "Product"]);
     assert_eq!(pt.values_position, Some(1));
     h.state_mut().session.active_mut().unwrap().undo.clear();
-    let virtual_rect = h.get_by_label("Σ Values ▾").rect();
+    let virtual_rect = h.get_by_label("Σ Values options").rect();
     let start = button(&h, "Region");
     drag(&mut h, start, pos2(virtual_rect.center().x, virtual_rect.bottom() - 1.0));
     let d = h.state().session.active().unwrap();
@@ -472,7 +472,7 @@ fn source_drop_after_virtual_values_keeps_the_indicated_order_and_one_undo_step(
     super::support::frames(&mut h, 3);
     h.state_mut().session.active_mut().unwrap().undo.clear();
     let start = h.get_by_label("Units").rect().center();
-    let target = h.get_by_label("Σ Values ▾").rect();
+    let target = h.get_by_label("Σ Values options").rect();
     drag(&mut h, start, pos2(target.center().x, target.bottom() - 1.0));
     let d = h.state().session.active().unwrap();
     let pt = &d.wb.active().unwrap().pivots[0];
@@ -502,7 +502,7 @@ fn cross_area_drop_after_virtual_values_keeps_the_indicated_order_and_one_undo_s
     super::support::frames(&mut h, 3);
     h.state_mut().session.active_mut().unwrap().undo.clear();
     let start = button(&h, "Units");
-    let target = h.get_by_label("Σ Values ▾").rect();
+    let target = h.get_by_label("Σ Values options").rect();
     drag(&mut h, start, pos2(target.center().x, target.bottom() - 1.0));
     let d = h.state().session.active().unwrap();
     let pt = &d.wb.active().unwrap().pivots[0];
@@ -570,10 +570,10 @@ fn filter_drop_lands_at_the_marker_when_the_field_has_a_hidden_entry() {
                 let mut h = harness_with_hidden_region_filter(stored);
                 let start = if from_source_list { h.get_by_label("Region").rect().center() } else { button(&h, "Region") };
                 let end = if slot < 2 {
-                    let r = h.get_by_label(["Product ▾", "Units ▾"][slot]).rect();
+                    let r = h.get_by_label(["Product options", "Units options"][slot]).rect();
                     pos2(r.center().x, r.top() + 1.0)
                 } else {
-                    let r = h.get_by_label("Units ▾").rect();
+                    let r = h.get_by_label("Units options").rect();
                     pos2(r.center().x, r.bottom() - 1.0)
                 };
                 drag(&mut h, start, end);
@@ -590,14 +590,14 @@ fn filter_drop_lands_at_the_marker_when_the_field_has_a_hidden_entry() {
 fn filter_drop_across_only_a_hidden_entry_is_a_noop() {
     let mut h = harness_with_hidden_region_filter(["Product", "Region", "Units"]);
     seed_history(&mut h);
-    let units = h.get_by_label("Units ▾").rect();
+    let units = h.get_by_label("Units options").rect();
     let before_units = pos2(units.center().x, units.top() + 1.0);
     let start = button(&h, "Product");
     assert_drag_changes_nothing(&mut h, start, before_units);
     // The report's own "Product" filter cell has the same label as the source checkbox.
     let start = h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Product").rect().center();
     assert_drag_changes_nothing(&mut h, start, before_units);
-    let product = h.get_by_label("Product ▾").rect();
+    let product = h.get_by_label("Product options").rect();
     let start = button(&h, "Units");
     assert_drag_changes_nothing(&mut h, start, pos2(product.center().x, product.bottom() - 1.0));
     // A visible move across the same hidden entry still happens.
@@ -614,7 +614,7 @@ fn column_drop_after_virtual_values_is_a_noop() {
     h.state_mut().session.execute("pivot.addField", json!({"field":"Sales","area":"values","name":"Second sales"})).unwrap();
     h.state_mut().session.active_mut().unwrap().undo.clear();
     seed_history(&mut h);
-    let values = h.get_by_label("Σ Values ▾").rect();
+    let values = h.get_by_label("Σ Values options").rect();
     let after_values = pos2(values.center().x, values.bottom() - 1.0);
     let start = button(&h, "Product");
     assert_drag_changes_nothing(&mut h, start, after_values);

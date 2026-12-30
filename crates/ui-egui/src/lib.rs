@@ -162,19 +162,25 @@ pub struct UiState {
 pub const INTERFACE_SCALE_MIN: u16 = 75;
 pub const INTERFACE_SCALE_MAX: u16 = 200;
 
+fn env_prefers_reduced_motion() -> Option<bool> {
+    let v = std::env::var("GRIDSTRIKE_REDUCE_MOTION").or_else(|_| std::env::var("PREFERS_REDUCED_MOTION")).ok()?;
+    let v = v.trim();
+    if v == "1" || v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("yes") {
+        return Some(true);
+    }
+    if v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("no") {
+        return Some(false);
+    }
+    None
+}
+
 /// Whether the host OS or environment asks for reduced motion.
 ///
 /// Honors `GRIDSTRIKE_REDUCE_MOTION` / `PREFERS_REDUCED_MOTION` everywhere, plus the Windows
 /// `Control Panel\Desktop\WindowMetrics\MinAnimate` preference on desktop launches.
 pub fn system_prefers_reduced_motion() -> bool {
-    if let Ok(v) = std::env::var("GRIDSTRIKE_REDUCE_MOTION").or_else(|_| std::env::var("PREFERS_REDUCED_MOTION")) {
-        let v = v.trim();
-        if v == "1" || v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("yes") {
-            return true;
-        }
-        if v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("no") {
-            return false;
-        }
+    if let Some(v) = env_prefers_reduced_motion() {
+        return v;
     }
     static OS_REDUCE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OS_REDUCE.get_or_init(|| {
@@ -201,8 +207,13 @@ pub fn system_prefers_reduced_motion() -> bool {
 }
 
 /// Whether subtle UI motion (selection glide, formula-bar ease) should animate on this frame.
-pub fn motion_enabled(ctx: &egui::Context, animations: bool) -> bool {
-    animations && !system_prefers_reduced_motion() && ctx.global_style().animation_time > 0.0
+/// Desktop startup initializes `app.ui.animations` from `!system_prefers_reduced_motion()`, so
+/// toggling View › Animations remains functional while explicit env overrides always take effect.
+pub fn motion_enabled(_ctx: &egui::Context, animations: bool) -> bool {
+    if env_prefers_reduced_motion() == Some(true) {
+        return false;
+    }
+    animations
 }
 
 /// A requested interface size, rounded and clamped to the supported range; `None` when it isn't

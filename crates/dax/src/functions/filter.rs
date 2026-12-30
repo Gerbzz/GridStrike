@@ -162,7 +162,7 @@ pub static FUNCTIONS: &[FunctionSpec] = &[
         "Runs a table expression under the filter context built by its filter arguments, with \
          the same filter semantics and context transition as CALCULATE but returning a table \
          instead of a scalar.",
-        &["CALCULATETABLE ( VALUES ( Product[Color] ), Product[Brand] = \"GridCraft\" )"],
+        &["CALCULATETABLE ( VALUES ( Product[Color] ), Product[Brand] = \"GridStrike\" )"],
     ),
     spec(
         "DEPENDON",

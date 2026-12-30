@@ -17,12 +17,13 @@ The only committed image assets are the three GridStrike adaptation icons below.
 | `docs/assets/gridstrike-chart-designer.png` | GridStrike Windows capture | GitHub Pages / README chart designer showcase |
 | `docs/assets/gridstrike-formulas-gradebook.png` | GridStrike Windows capture | GitHub Pages / README formulas showcase |
 | `docs/assets/gridstrike-pivot-table.png` | GridStrike Windows capture | GitHub Pages / README PivotTable showcase |
-| `docs/screenshots/live-windows-light.png` | Live `gridstrike.exe --control` capture | E2E smoke Light Studio visual proof |
-| `docs/screenshots/live-windows-dark.png` | Live `gridstrike.exe --control` capture | E2E smoke Obsidian Dark Studio visual proof |
+| `docs/screenshots/live-windows-light.png` | Live `gridstrike.exe --control` capture | E2E smoke Light + PWDS Strike Orange visual proof |
+| `docs/screenshots/live-windows-dark.png` | Live `gridstrike.exe --control` capture | E2E smoke Spotify-Dark + PWDS Strike Orange visual proof |
 | `docs/screenshots/automate-tab.png` | GridStrike Windows capture | Automate ribbon visual proof |
 | `docs/screenshots/dialog-scenario-manager.png` | GridStrike Windows capture | Interactive Scenario Manager visual proof |
 | `docs/screenshots/dialog-cf-new-rule.png` | GridStrike Windows capture | Conditional Formatting New Rule visual proof |
 | `docs/screenshots/dialog-evaluate-formula.png` | GridStrike Windows capture | Interactive Evaluate Formula visual proof |
-| `docs/screenshots/compact-640x420-dark.png` | GridStrike Windows capture | Compact 640×420 Dark Mode & Shortcuts proof |
+| `docs/screenshots/dialog-queries-connections.png` | GridStrike Windows capture | Interactive Queries & Connections visual proof |
+| `docs/screenshots/compact-640x420-dark.png` | GridStrike Windows capture | Compact 640×420 Spotify-Dark & Shortcuts proof |
 
 No external font files or third-party artwork are committed. All screenshots above are generated directly from the GridStrike app (`gridstrike.exe --control` and `crates/ui-egui/examples/snapshot.rs`) using original sample data. Optional `CRAFT_FONTS_DIR` fonts are not part of this source boundary. A complete transitive dependency license/notice inventory remains a release task.

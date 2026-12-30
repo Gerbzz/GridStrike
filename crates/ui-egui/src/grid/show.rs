@@ -299,7 +299,10 @@ fn selection_outline(
         view: geo.cells,
         now,
         frame_nr: ui.ctx().cumulative_frame_nr(),
-        animate: crate::motion_enabled(ui.ctx(), app.ui.animations) && !app.shots.in_flight() && !pointer_selecting,
+        animate: crate::motion_enabled(ui.ctx(), app.ui.animations)
+            && ui.ctx().global_style().animation_time > 0.0
+            && !app.shots.in_flight()
+            && !pointer_selecting,
     });
     if app.grid.glide.is_gliding() {
         ui.ctx().request_repaint();
@@ -710,7 +713,7 @@ pub(crate) fn paint_headers(
         pos2(corner.right() - 3.0, corner.bottom() - 3.0),
         pos2(corner.left() + 7.0, corner.bottom() - 3.0),
     ];
-    p.add(egui::Shape::convex_polygon(tri, Color32::from_gray(190), Stroke::NONE));
+    p.add(egui::Shape::convex_polygon(tri, t.text_disabled, Stroke::NONE));
     p.line_segment([pos2(r.left(), geo.cells.top() - 0.5), pos2(r.right(), geo.cells.top() - 0.5)], Stroke::new(1.0, t.header_line));
     p.line_segment([pos2(geo.cells.left() - 0.5, r.top()), pos2(geo.cells.left() - 0.5, r.bottom())], Stroke::new(1.0, t.header_line));
 }
@@ -785,13 +788,15 @@ pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
         egui::Area::new(egui::Id::unique(("note", c.row, c.col))).fixed_pos(at).pivot(pivot).order(egui::Order::Tooltip).interactable(false).show(
             ui.ctx(),
             |ui| {
-                egui::Frame::popup(ui.style()).fill(if cm.threaded { Color32::WHITE } else { Color32::from_rgb(0xFF, 0xFF, 0xE1) }).show(ui, |ui| {
+                let t = Tokens::get(ui.ctx());
+                let (bg, fg) = if cm.threaded { (t.menu_bg, t.text) } else { (Color32::from_rgb(0xFF, 0xFF, 0xE1), Color32::BLACK) };
+                egui::Frame::popup(ui.style()).fill(bg).show(ui, |ui| {
                     ui.set_max_width(240.0);
-                    ui.label(egui::RichText::new(format!("{}:", cm.author)).strong().color(Color32::BLACK));
-                    ui.label(egui::RichText::new(&cm.text).color(Color32::BLACK));
-                    for (a, t) in &cm.replies {
+                    ui.label(egui::RichText::new(format!("{}:", cm.author)).strong().color(fg));
+                    ui.label(egui::RichText::new(&cm.text).color(fg));
+                    for (a, txt) in &cm.replies {
                         ui.separator();
-                        ui.label(egui::RichText::new(format!("{a}: {t}")).color(Color32::BLACK));
+                        ui.label(egui::RichText::new(format!("{a}: {txt}")).color(fg));
                     }
                 });
             },

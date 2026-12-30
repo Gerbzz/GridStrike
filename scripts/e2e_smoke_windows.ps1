@@ -187,15 +187,15 @@ try {
     }
     Write-Host "[e2e] Initial inspect OK (tab=$($inspect.ribbonTab))"
 
-    # 3. Live Light Studio screenshot capture.
+    # 3. Live Light theme screenshot capture.
     $lightTmp = Join-Path $workDir 'live-windows-light.png'
     $shotLight = Invoke-ScreenshotRpc -Writer $writer -Reader $reader -IdRef ([ref]$id) -Path $lightTmp
     Assert-ValidPng -Path $lightTmp -Label 'live-light'
     $lightPng = Join-Path $shotOut 'live-windows-light.png'
     if ($lightTmp -ne $lightPng) { Copy-Item -Force $lightTmp $lightPng }
-    Write-Host "[e2e] Captured live Light Studio screenshot: $lightPng ($($shotLight.width)x$($shotLight.height))"
+    Write-Host "[e2e] Captured live Light theme screenshot: $lightPng ($($shotLight.width)x$($shotLight.height))"
 
-    # 4. Switch to Obsidian Dark Studio + Dark Canvas and capture live screenshot.
+    # 4. Switch to Spotify Dark + PWDS Strike Orange (Dark Canvas) and capture live screenshot.
     $null = Invoke-ControlRpc -Writer $writer -Reader $reader -Id ($id++) -Method 'ui.set' -Params @{ dark = $true }
     $null = Invoke-ControlRpc -Writer $writer -Reader $reader -Id ($id++) -Method 'engine.execute' -Params @{ command = 'view.darkCanvas'; params = @{ on = $true } }
     Start-Sleep -Milliseconds 450
@@ -204,7 +204,7 @@ try {
     Assert-ValidPng -Path $darkTmp -Label 'live-dark'
     $darkPng = Join-Path $shotOut 'live-windows-dark.png'
     if ($darkTmp -ne $darkPng) { Copy-Item -Force $darkTmp $darkPng }
-    Write-Host "[e2e] Captured live Dark Studio screenshot: $darkPng ($($shotDark.width)x$($shotDark.height))"
+    Write-Host "[e2e] Captured live Spotify-Dark + Strike Orange screenshot: $darkPng ($($shotDark.width)x$($shotDark.height))"
     $null = Invoke-ControlRpc -Writer $writer -Reader $reader -Id ($id++) -Method 'ui.set' -Params @{ dark = $false }
 
     # 5. Live workbook edit, formula recalculation, undo/redo, and save/export round-trip.

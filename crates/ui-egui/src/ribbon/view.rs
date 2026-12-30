@@ -128,7 +128,7 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
         }
         let dark_active = ui.ctx().theme() == egui::Theme::Dark;
         let mut dark_canvas = app.ui.dark_canvas;
-        let canvas_hint = lang.tr("Use an obsidian dark worksheet canvas in Dark Mode instead of white paper");
+        let canvas_hint = lang.tr("Use a dark charcoal worksheet canvas in Dark Mode instead of white paper");
         if ui.add_enabled(dark_active, egui::Checkbox::new(&mut dark_canvas, lang.tr("Dark canvas"))).on_hover_text(canvas_hint).changed() {
             act(app, "view.darkCanvas", json!({"on": dark_canvas}));
         }

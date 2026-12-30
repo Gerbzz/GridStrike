@@ -639,7 +639,7 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.text(8.0, 8.0, "A", 8.0, c, (false, false));
         }
         Icon::WordArt => {
-            g.text(9.0, 9.0, "A", 13.0, Color32::from_rgb(0x8E, 0x4F, 0xB5), (true, false));
+            g.text(9.0, 9.0, "A", 13.0, purple, (true, false));
             g.text(8.0, 8.0, "A", 13.0, c, (true, false));
         }
         Icon::Symbol => g.text(8.0, 8.0, "Ω", 12.0, c, (false, false)),

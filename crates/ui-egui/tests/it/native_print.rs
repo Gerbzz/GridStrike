@@ -306,10 +306,10 @@ fn the_print_views_page_fields_set_the_range_and_the_preview_follows() {
     let range = h.state().print_pages;
     assert_eq!((range.from, range.to), (Some(2), Some(3)), "digits only");
     assert!(h.query_by_label("Page 2 of 5").is_some(), "the preview starts at the range's first page, under its own number");
-    h.get_by_label("▶").click();
+    h.get_by_label("Next page").click();
     h.run_steps(3);
     assert!(h.query_by_label("Page 3 of 5").is_some());
-    assert!(h.get_by_label("▶").accesskit_node().is_disabled(), "page 3 is the last page that prints");
+    assert!(h.get_by_label("Next page").accesskit_node().is_disabled(), "page 3 is the last page that prints");
     assert!(h.get_all_by_role_and_label(Role::Button, "Print").all(|b| !b.accesskit_node().is_disabled()));
     // A range changed by automation also returns the preview to the start of the new range.
     h.state_mut().run("ui.printSettings", json!({"from": 1, "to": 2})).unwrap();

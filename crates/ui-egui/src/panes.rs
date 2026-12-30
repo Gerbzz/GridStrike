@@ -304,7 +304,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             }
         }
     });
-    egui::CollapsingHeader::new(lang.tr("Legend")).default_open(true).show(ui, |ui| {
+    egui::CollapsingHeader::new(lang.tr("Legend")).default_open(false).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             for (l, v) in [("None", "none"), ("Bottom", "bottom"), ("Top", "top"), ("Left", "left"), ("Right", "right")] {
                 let cur = format!("{:?}", chart.legend).eq_ignore_ascii_case(v);
@@ -390,7 +390,7 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         };
         let palettes: [(&str, &str, [Color32; 3]); 8] = [
             ("colorful", "Colorful", [hex_c(4), hex_c(5), hex_c(6)]),
-            ("monochrome", "Monochrome", [Color32::from_rgb(48, 56, 65), Color32::from_rgb(108, 118, 128), Color32::from_rgb(168, 178, 188)]),
+            ("monochrome", "Monochrome", [Color32::from_rgb(48, 48, 48), Color32::from_rgb(112, 112, 112), Color32::from_rgb(176, 176, 176)]),
             ("accent1", "Accent 1", [hex_c(4), theme::blend(hex_c(4), Color32::WHITE, 0.35), theme::blend(hex_c(4), Color32::BLACK, 0.25)]),
             ("accent2", "Accent 2", [hex_c(5), theme::blend(hex_c(5), Color32::WHITE, 0.35), theme::blend(hex_c(5), Color32::BLACK, 0.25)]),
             ("accent3", "Accent 3", [hex_c(6), theme::blend(hex_c(6), Color32::WHITE, 0.35), theme::blend(hex_c(6), Color32::BLACK, 0.25)]),
@@ -401,9 +401,9 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         ui.horizontal_wrapped(|ui| {
             for (token, label, dots) in palettes {
                 let text = lang.tr(label);
-                let font = theme::ui_font(12.0);
+                let font = theme::ui_font(11.5);
                 let tw = ui.painter().layout_no_wrap(text.to_string(), font.clone(), t.text).size().x;
-                let (r, resp) = ui.allocate_exact_size(vec2(tw + 38.0, 24.0), egui::Sense::click());
+                let (r, resp) = ui.allocate_exact_size(vec2(tw + 30.0, 21.0), egui::Sense::click());
                 let fill = if resp.is_pointer_button_down_on() {
                     t.pressed
                 } else if resp.hovered() {
@@ -417,25 +417,27 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
                     ui.painter().rect_stroke(r.shrink(0.5), 4.0, egui::Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
                 }
                 for (di, col) in dots.iter().enumerate() {
-                    ui.painter().circle_filled(egui::pos2(r.left() + 9.0 + di as f32 * 8.0, r.center().y), 3.2, *col);
+                    ui.painter().circle_filled(egui::pos2(r.left() + 7.5 + di as f32 * 6.5, r.center().y), 2.8, *col);
                 }
-                ui.painter().text(egui::pos2(r.left() + 32.0, r.center().y), egui::Align2::LEFT_CENTER, text, font, t.text);
+                ui.painter().text(egui::pos2(r.left() + 26.0, r.center().y), egui::Align2::LEFT_CENTER, text, font, t.text);
                 resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, text));
                 if resp.clicked() {
                     app.run_or_alert("chart.changeColors", json!({"chart": id, "palette": token}));
                 }
             }
         });
-        ui.add_space(6.0);
+        ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             for n in 1..=6 {
-                if ui.button(format!("{} {n}", lang.tr("Layout"))).clicked() {
+                if ui.button(egui::RichText::new(format!("{} {n}", lang.tr("Layout"))).font(theme::ui_font(11.5))).clicked() {
                     app.run_or_alert("chart.quickLayout", json!({"chart": id, "layout": n}));
                 }
             }
         });
     });
-    egui::CollapsingHeader::new(lang.tr("Size")).default_open(false).show(ui, |ui| {
+    let size_open_key = egui::Id::unique(("gridcraft.chart_size_was_open", id));
+    let was_open = ui.data(|d| d.get_temp::<bool>(size_open_key)).unwrap_or(false);
+    let size_res = egui::CollapsingHeader::new(lang.tr("Size")).default_open(false).show(ui, |ui| {
         // Keep the value being typed or dragged between frames; reloading it from the chart every frame threw the edit away.
         let draft = egui::Id::unique(("gridcraft.chart_size_draft", id));
         let current = (chart.anchor.width, chart.anchor.height);
@@ -443,8 +445,11 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
         // A file can make a chart larger than the 4,000 points a field otherwise reaches. The
         // range keeps such a size, so the field shows it instead of clamping it to 4,000.
         let range = |v: f32| 40.0..=v.max(4000.0);
-        let a = ui.add(egui::DragValue::new(&mut w).prefix("Width ").range(range(current.0)));
-        let b = ui.add(egui::DragValue::new(&mut h).prefix("Height ").range(range(current.1)));
+        let (a, b) = ui.horizontal(|ui| {
+            let a = ui.add(egui::DragValue::new(&mut w).prefix("Width ").range(range(current.0)));
+            let b = ui.add(egui::DragValue::new(&mut h).prefix("Height ").range(range(current.1)));
+            (a, b)
+        }).inner;
         if a.drag_stopped() || a.lost_focus() || b.drag_stopped() || b.lost_focus() {
             ui.data_mut(|d| d.remove::<(f32, f32)>(draft));
             if !crate::framework::escape_pressed(ui.ctx()) {
@@ -468,6 +473,13 @@ fn format_chart(app: &mut SheetApp, ui: &mut Ui) {
             ui.data_mut(|d| d.remove::<(f32, f32)>(draft));
         }
     });
+    let is_open = size_res.body_response.is_some();
+    if is_open && !was_open
+        && let Some(body) = &size_res.body_response
+    {
+        body.scroll_to_me(Some(egui::Align::BOTTOM));
+    }
+    ui.data_mut(|d| d.insert_temp(size_open_key, is_open));
 }
 
 /// A chart slider that keeps the value being dragged in a per-chart draft and submits it once
